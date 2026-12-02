@@ -3,34 +3,20 @@ import { EDITIONS, CHAPTERS, PATTERNS, buildFullSkillPrompt, buildSkillMarkdown,
 import { INTERACTIVE_HINTS } from './demos/math.js';
 import { DemoScheduler } from './demos/registry.js';
 
-const EDITION_LEAD = {
-  '1.0': '1.1',
-  '2.0': '2.1',
-  '3.0': '3.2',
-  '4.0': '4.1',
-  '5.0': '5.1',
-  '6.0': '6.1',
-  '7.0': '7.1',
-  '8.0': '8.2',
-};
-
 const state = {
   activeId: '5.1',
   lang: 'en',        // 'en' | 'zh'
-  wbMode: 'after',   // 'after' | 'before' | 'curtain'
+  studioMode: 'after', // 'after' | 'before' | 'wipe'
+  wipePct: 46,
   slowMo: false,
   skillOpen: false,
   skillTab: 'download',
 };
 
 const scheduler = new DemoScheduler();
-let wbCleanups = [];
-let catalogCleanups = [];
+let studioCleanups = [];
+let galleryCleanups = [];
 let toastTimer = null;
-
-function getEditionLabel(ed) {
-  return EDITIONS.find((e) => e.id === ed)?.label || `Edition ${ed}`;
-}
 
 function showToast(msg) {
   const el = document.getElementById('site-toast');
@@ -71,193 +57,163 @@ function downloadSkillFile() {
   showToast(`Downloaded ${a.download}`);
 }
 
-function buildVernierTicksHTML() {
-  const N = 61;
-  return Array.from({ length: N }, (_, i) => {
-    const cls = i % 10 === 0 ? 'major' : (i % 5 === 0 ? 'mid' : 'short');
-    return `<span class="vernier-tick ${cls}" data-tick="${i}"></span>`;
-  }).join('');
-}
-
-function buildRadialDialSVG() {
-  const cx = 220, cy = 220, rIn = 122, rOut = 148;
-  let ticks = '';
-  for (let i = 0; i < 72; i++) {
-    const ang = ((i / 72) * 360 - 90) * (Math.PI / 180);
-    const isMaj = i % 9 === 0;
-    const len = isMaj ? 26 : (i % 3 === 0 ? 17 : 10);
-    const x1 = cx + Math.cos(ang) * rIn;
-    const y1 = cy + Math.sin(ang) * rIn;
-    const x2 = cx + Math.cos(ang) * (rIn + len);
-    const y2 = cy + Math.sin(ang) * (rIn + len);
-    ticks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(17,17,17,${isMaj ? '0.32' : '0.14'})" stroke-width="${isMaj ? 1.1 : 0.8}"/>`;
-  }
-
-  let spokes = '';
-  CHAPTERS.forEach((ch, idx) => {
-    const deg = idx * 45 - 90;
-    const rad = deg * (Math.PI / 180);
-    const x1 = cx + Math.cos(rad) * (rIn - 2);
-    const y1 = cy + Math.sin(rad) * (rIn - 2);
-    const x2 = cx + Math.cos(rad) * (rOut + 12);
-    const y2 = cy + Math.sin(rad) * (rOut + 12);
-    const tx = cx + Math.cos(rad) * (rOut + 36);
-    const ty = cy + Math.sin(rad) * (rOut + 36);
-    const anchor = Math.abs(Math.cos(rad)) < 0.2 ? 'middle' : (Math.cos(rad) > 0 ? 'start' : 'end');
-    spokes += `
-      <g class="radial-spoke-group${ch.id === '5.0' ? ' active' : ''}" data-ed-spoke="${ch.id}">
-        <line class="radial-spoke-line" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(17,17,17,0.45)" stroke-width="1.2"/>
-        <text class="radial-spoke-label" x="${tx.toFixed(1)}" y="${(ty - 2).toFixed(1)}" text-anchor="${anchor}">${ch.title.split(' ')[0]}</text>
-        <text class="radial-spoke-sub" x="${tx.toFixed(1)}" y="${(ty + 12).toFixed(1)}" text-anchor="${anchor}">${ch.id}</text>
-      </g>
-    `;
-  });
-
-  return `<svg class="radial-svg" viewBox="0 0 440 440" aria-label="8 Editions Radial Index">${ticks}${spokes}</svg>`;
-}
-
 function renderShell() {
   const app = document.getElementById('app');
   app.innerHTML = `
-    <!-- Fixed Left Optical Vernier Ruler -->
-    <div class="vernier-rail" id="vernier-rail" aria-hidden="true" title="Drag or click to scrub manual">
-      ${buildVernierTicksHTML()}
-    </div>
+    <!-- Mobile Compact Header -->
+    <header class="mobile-top">
+      <a class="rail-brand" href="#top">
+        <span class="rail-orb"></span>
+        <span>Continuity</span>
+      </a>
+      <div style="display:flex;gap:6px">
+        <button class="oai-btn" id="mob-lang" type="button">EN / 中文</button>
+        <button class="oai-btn primary" id="mob-skill" type="button">Install Skill</button>
+      </div>
+    </header>
 
-    <!-- Scroll-Synced Full-Width Orange Caliper Scanline -->
-    <div class="scanline-bar" id="scanline-bar">
-      <div class="scanline-caret"></div>
-      <button class="scanline-tag" id="scanline-install" type="button">
-        <span>INSTALL SKILL</span>
-      </button>
-    </div>
+    <div class="oai-shell" id="top">
+      <!-- Fixed Serene Left Navigation Rail (OpenAI architecture) -->
+      <aside class="left-rail" aria-label="Archive navigation">
+        <div>
+          <a class="rail-brand" href="#top" id="brand-home">
+            <span class="rail-orb"></span>
+            <span>Continuity</span>
+          </a>
 
-    <div class="drafting-desk" id="top">
-      <article class="manual-sheet">
-        <!-- Top Index Grid (exact Devouring Details proportion) -->
-        <header class="manual-top-grid">
-          <div>
-            <a class="orange-mark" href="#top" id="mark-home" aria-label="Continuity Reference Manual">
-              <span class="orange-dot"></span>
-              <span class="orange-word">CONTINUITY / 50</span>
+          <nav class="rail-nav-group">
+            <div class="rail-section-lbl">Explore</div>
+            <a class="rail-link active" href="#studio" data-rail="studio">
+              <span>Live Studio</span>
+              <span class="rail-num">60fps</span>
             </a>
-          </div>
-          <nav class="toc-stack" aria-label="Manual Contents">
-            <a class="toc-link" href="#dial">Index</a>
-            <a class="toc-link" href="#workbench">Workbench</a>
-            <a class="toc-link" href="#catalog">Chapters (1.0–8.0)</a>
-            <button class="toc-link" id="toc-skill" type="button">Install Skill</button>
-            <button class="toc-link muted" id="toc-lang" type="button">Language: EN / 中文</button>
+            <a class="rail-link" href="#chapters" data-rail="all">
+              <span>All Specimens</span>
+              <span class="rail-num">50</span>
+            </a>
           </nav>
-        </header>
 
-        <!-- 2-Column Manifesto -->
-        <section class="manifesto-grid">
-          <div>
-            <p class="manifesto-p">
-              Have you ever noticed how AI-generated interfaces snap abruptly, ghost double text, or fake glass with flat blur? Or how a single <em>shared element</em> makes an entire product feel calm and inevitable?
+          <nav class="rail-nav-group">
+            <div class="rail-section-lbl">Editions</div>
+            ${CHAPTERS.map((ch) => {
+              const shortNames = {
+                '1.0': 'Spatial',
+                '2.0': 'State',
+                '3.0': 'Tactile',
+                '4.0': 'Precision',
+                '5.0': 'Optics',
+                '6.0': 'Acoustic',
+                '7.0': 'Desktop',
+                '8.0': 'Hardware',
+              };
+              return `
+              <a class="rail-link" href="#chapter-${ch.id}" data-rail-ch="${ch.id}">
+                <span>${shortNames[ch.id] || ch.title.split(' ')[0]}</span>
+                <span class="rail-num">${ch.id}</span>
+              </a>
+            `;
+            }).join('')}
+          </nav>
+        </div>
+
+        <div class="rail-bottom">
+          <button class="oai-btn full" id="rail-lang" type="button">Language: EN / 中文</button>
+          <button class="oai-btn primary full" id="rail-skill" type="button">Install Skill</button>
+        </div>
+      </aside>
+
+      <!-- Main Open Porcelain Canvas -->
+      <main class="oai-canvas">
+        <div class="oai-inner">
+          <!-- Calm OpenAI Editorial Opening -->
+          <section class="calm-opening">
+            <h1 class="opening-headline">
+              <span>Motion that feels</span>
+              <span class="emotive-point-inline" id="emotive-orb" title="Click for a surprise study"></span>
+              <span>inevitable.</span>
+            </h1>
+            <p class="opening-sub">
+              Fifty live interface continuity specimens built in native WebGL2, Canvas, SVG, and CSS.
+              Inspect every transition in slow motion, wipe between Default AI and Continuity, and copy production prompts.
             </p>
-            <p class="manifesto-zh">
-              你有没有发现，AI 写出来的界面总是啪一下硬切、新旧文字重影，或者拿廉价模糊假装液态玻璃？其实只要补上真正的空间连续性与物理阻尼，整个产品的质感就会立刻脱胎换骨。
+            <p class="opening-sub-zh">
+              50 项原生纯代码 60fps 交互连续性标本——无需视频录屏，支持实时滑动对比「普通 AI 硬切」与「Continuity●」，并一键复制中英文 AI Prompt。
             </p>
-          </div>
-          <div>
-            <p class="manifesto-p">
-              Continuity is an interactive reference manual for interaction-curious builders, containing 8 editions, 50 live 60fps specimens, and copyable bilingual AI prompts.
-            </p>
-            <p class="manifesto-zh">
-              Continuity 是一本为极致交互打造的实时参考手册，完整收录 1.0–8.0 八大篇章、50 个原生 60fps 活标本、源码配方与一键可装的中英文 Agent Skill。
-            </p>
-          </div>
-        </section>
 
-        <!-- Plate 01: Interactive Radial Study Dial -->
-        <section class="plate-wrap" id="dial">
-          <div class="radial-plate">
-            ${buildRadialDialSVG()}
-            <button class="radial-center-btn" id="radial-center-btn" type="button" title="Jump to Interactive Workbench">
-              <span class="radial-center-num" id="radial-active-id">5.1</span>
-              <span class="radial-center-lbl">OPEN ↗</span>
-            </button>
-          </div>
-          <p class="plate-caption">Click any radial spoke to jump straight into that edition — all 50 specimens run live in native WebGL2, Canvas, SVG &amp; CSS</p>
-        </section>
+            <div class="search-bar-row">
+              <span class="oai-search-icon" aria-hidden="true">⌕</span>
+              <input
+                class="oai-search-box"
+                id="study-search"
+                type="search"
+                autocomplete="off"
+                placeholder="Search 50 studies (e.g. liquid glass, 灵动岛, Nothing, slider)..."
+              />
+              <div class="search-results-pop" id="search-results" role="listbox"></div>
+            </div>
+          </section>
 
-        <!-- Prose Interlude -->
-        <section class="prose-section">
-          <h2 class="prose-h2">Workbench</h2>
-          <p class="prose-body">
-            This is not a static gallery of recorded videos. Every specimen below runs natively at 60fps beside its exact engineering prompt and core recipe — switch between <em>Continuity</em>, <em>Default AI</em>, and a live <em>Wipe Curtain</em> to feel why each detail matters.
-          </p>
-          <p class="prose-muted">
-            Use ↑ / ↓ keys to step through all 50 studies, drag directly on playable specimens, or copy the bilingual prompt straight into Cursor, Claude Code, Codex, or Antigravity.
-          </p>
-        </section>
-
-        <!-- Plate 02: 3-Column Interactive Platform Workbench -->
-        <section class="workbench-section" id="workbench">
-          <div class="workbench-frame">
-            <!-- Col 1: Precision Line Minimap (all 50 studies) -->
-            <aside class="wb-minimap" id="wb-minimap" aria-label="50 Studies Line Minimap"></aside>
-
-            <!-- Col 2: Editorial Notes + Prompt + Highlighted Core Recipe -->
-            <div class="wb-notes">
-              <div class="wb-notes-top">
-                <div class="wb-kicker">
-                  <span class="wb-kicker-dot"></span>
-                  <span id="wb-kicker-text">5.1 · REAL-TIME OPTICS</span>
+          <!-- Expansive Interactive Specimen Studio -->
+          <section class="studio-section" id="studio">
+            <div class="studio-viewport-card" id="studio-card">
+              <div class="studio-top-bar">
+                <div class="studio-badge">
+                  <span class="blue-dot"></span>
+                  <span id="studio-badge-txt">5.1 · Real-Time Optics</span>
                 </div>
-                <h3 class="wb-title" id="wb-title">WebGL2 Liquid Glass Lens</h3>
-                <div class="wb-title-zh" id="wb-title-zh">WebGL2 液态玻璃透镜</div>
-                <p class="wb-prompt-card" id="wb-prompt"></p>
-                <pre class="wb-code-block" id="wb-code"></pre>
-                <div class="wb-specs-inline" id="wb-specs"></div>
+                <div class="studio-mode-group" role="group" aria-label="Studio playback mode">
+                  <button class="mode-pill active" data-studio-mode="after" type="button">Continuity</button>
+                  <button class="mode-pill" data-studio-mode="before" type="button">Default AI</button>
+                  <button class="mode-pill" data-studio-mode="wipe" type="button">Wipe</button>
+                  <button class="mode-pill" id="studio-slowmo" type="button">0.3×</button>
+                </div>
               </div>
-              <div class="wb-note-actions">
-                <div style="display:flex;gap:6px">
-                  <button class="manual-btn" id="wb-lang-btn" type="button">EN / 中文</button>
-                  <button class="manual-btn" id="wb-copy-code" type="button">Copy Recipe</button>
-                </div>
-                <button class="manual-btn orange" id="wb-copy-prompt" type="button">Copy Prompt</button>
+
+              <div class="studio-live-area" id="studio-live-area"></div>
+
+              <div class="studio-bottom-bar">
+                <button class="step-btn" id="studio-prev" type="button" aria-label="Previous study">‹</button>
+                <span id="studio-bottom-title">5.1 WebGL2 Liquid Glass Lens</span>
+                <button class="step-btn" id="studio-next" type="button" aria-label="Next study">›</button>
               </div>
             </div>
 
-            <!-- Col 3: Live 60fps Specimen Stage -->
-            <div class="wb-stage-col" id="wb-stage-col">
-              <div class="wb-stage-toolbar" role="group" aria-label="Specimen mode">
-                <button class="wb-tool-btn active" data-wb-mode="after" type="button">Continuity</button>
-                <button class="wb-tool-btn" data-wb-mode="before" type="button">Default AI</button>
-                <button class="wb-tool-btn" data-wb-mode="curtain" type="button">Wipe</button>
-                <button class="wb-tool-btn" id="wb-slowmo-btn" type="button">0.3×</button>
+            <!-- Clean 2-Column OpenAI Spec Strip -->
+            <div class="studio-spec-strip">
+              <div class="spec-pane">
+                <div class="spec-pane-hdr">
+                  <span class="spec-pane-lbl" id="spec-title-lbl">AI Prompt · 5.1 WebGL2 Liquid Glass Lens</span>
+                  <button class="oai-btn" id="spec-lang-btn" type="button" style="height:28px;padding:0 10px;font-size:11.5px">EN / 中文</button>
+                </div>
+                <p class="spec-prompt-text" id="spec-prompt"></p>
+                <div class="spec-pane-foot">
+                  <div class="spec-meta-tags" id="spec-meta"></div>
+                  <button class="oai-btn primary" id="spec-copy-prompt" type="button">Copy Prompt</button>
+                </div>
               </div>
-              <div class="wb-live-stage" id="wb-live-stage"></div>
-              <div class="wb-stage-pill">
-                <button class="wb-nav-arrow" id="wb-prev" type="button" aria-label="Previous study">‹</button>
-                <span class="wb-kicker-dot"></span>
-                <span id="wb-pill-label" style="font-weight:500">5.1 WebGL2 Liquid Glass Lens</span>
-                <button class="wb-nav-arrow" id="wb-next" type="button" aria-label="Next study">›</button>
+
+              <div class="spec-pane">
+                <div class="spec-pane-hdr">
+                  <span class="spec-pane-lbl">Core Recipe</span>
+                  <button class="oai-btn" id="spec-copy-code" type="button" style="height:28px;padding:0 11px;font-size:11.5px">Copy Code</button>
+                </div>
+                <pre class="spec-code-pre" id="spec-code"></pre>
+                <div class="spec-pane-foot">
+                  <span style="font-size:12px;color:var(--ink-muted)">GPU-composited · Interruptible · Reduced-motion safe</span>
+                </div>
               </div>
             </div>
-          </div>
-          <p class="plate-caption" style="margin-top:14px">Two-column manual notes paired with a live interactive specimen stage — click any line in the left minimap</p>
-        </section>
+          </section>
 
-        <!-- Complete 8-Edition Specimen Archive inside the Manual Sheet -->
-        <section class="catalog-section" id="catalog">
-          <div class="prose-section" style="margin-top:0;margin-bottom:44px;max-width:none">
-            <h2 class="prose-h2">All 50 Specimens · Editions 1.0–8.0</h2>
-            <p class="prose-muted">
-              Scroll through every live chapter below. Click any specimen to load it into the Workbench above with its full bilingual AI prompt, core recipe, and Before/After Wipe Curtain.
-            </p>
-          </div>
-          <div id="catalog-chapters"></div>
-        </section>
+          <!-- All 8 Serene Editorial Chapters -->
+          <section class="chapters-flow" id="chapters"></section>
 
-        <footer class="manual-colophon">
-          <span>● CONTINUITY REFERENCE MANUAL · EDITIONS 1.0–8.0 (50 LIVE STUDIES)</span>
-          <span>NATIVE WEBGL2 / CANVAS / SVG / CSS · ZERO VIDEO LOOPS</span>
-        </footer>
-      </article>
+          <footer class="oai-footer">
+            <span>Continuity● — 50 Live Studies in Interface Motion</span>
+            <span>Native WebGL2 · Canvas 2D · SVG · CSS · Zero video loops</span>
+          </footer>
+        </div>
+      </main>
     </div>
 
     <!-- Install Skill Modal -->
@@ -265,28 +221,28 @@ function renderShell() {
       <div class="skill-shell">
         <div class="modal-hdr">
           <div>
-            <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--ink-muted);margin-bottom:3px">AGENT SKILL · 50 PATTERNS (1.0–8.0)</div>
-            <h2 style="font-size:20px;font-weight:500;letter-spacing:-0.02em">Install Continuity Skill</h2>
+            <div style="font-size:12px;color:var(--ink-muted);margin-bottom:2px">Agent Skill · Editions 1.0–8.0 (50 Patterns)</div>
+            <h2 style="font-size:20px;font-weight:600;letter-spacing:-0.02em">Install Continuity Skill</h2>
           </div>
           <button class="modal-close" id="skill-close" type="button" aria-label="Close">✕</button>
         </div>
         <div class="modal-tabs">
-          <div class="tab-row">
+          <div class="tab-pill-group">
             <button class="tab-btn skill-tab active" data-skill-tab="download" type="button">SKILL.md</button>
             <button class="tab-btn skill-tab" data-skill-tab="cli" type="button">CLI Setup</button>
             <button class="tab-btn skill-tab" data-skill-tab="raw" type="button">Raw Prompt</button>
           </div>
-          <div class="tab-row">
+          <div class="tab-pill-group">
             <button class="tab-btn lang-tab active" data-lang="en" type="button">EN</button>
             <button class="tab-btn lang-tab" data-lang="zh" type="button">中文</button>
           </div>
         </div>
         <div class="modal-body" id="skill-body"></div>
         <div class="modal-foot">
-          <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted)">Antigravity · Claude Code · Cursor · Codex</span>
+          <span style="font-size:12px;color:var(--ink-muted)">Antigravity · Claude Code · Cursor · Codex</span>
           <div style="display:flex;gap:8px">
-            <button class="manual-btn" id="skill-copy-all" type="button">Copy All 50</button>
-            <button class="manual-btn orange" id="skill-download-btn" type="button">Download SKILL.md</button>
+            <button class="oai-btn" id="skill-copy-all" type="button">Copy All 50</button>
+            <button class="oai-btn primary" id="skill-download-btn" type="button">Download SKILL.md</button>
           </div>
         </div>
       </div>
@@ -296,228 +252,229 @@ function renderShell() {
   `;
 }
 
-/* ================= Left Vernier Ruler + Scroll-Synced Orange Laser Scanline ================= */
-function initVernierScanline() {
-  const rail = document.getElementById('vernier-rail');
-  const bar = document.getElementById('scanline-bar');
-  const ticks = [...rail.querySelectorAll('.vernier-tick')];
-
-  const update = () => {
-    const rect = rail.getBoundingClientRect();
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const p = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-    const y = rect.top + p * rect.height;
-    bar.style.top = `${y.toFixed(1)}px`;
-
-    const activeIdx = Math.round(p * (ticks.length - 1));
-    ticks.forEach((tk, i) => {
-      tk.classList.toggle('near', Math.abs(i - activeIdx) <= 1);
-    });
-  };
-
-  let ticking = false;
-  const onScroll = () => {
-    if (!ticking) {
-      ticking = true;
-      requestAnimationFrame(() => { update(); ticking = false; });
+/* ================= Interactive OpenAI Emotive Point Orb ================= */
+function initEmotiveOrb() {
+  const orb = document.getElementById('emotive-orb');
+  if (!orb) return;
+  window.addEventListener('pointermove', (e) => {
+    const r = orb.getBoundingClientRect();
+    const cx = r.left + r.width * 0.5;
+    const cy = r.top + r.height * 0.5;
+    const dx = e.clientX - cx;
+    const dy = e.clientY - cy;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 280) {
+      const pull = (1 - dist / 280) * 6;
+      orb.style.transform = `translate(${((dx / Math.max(1, dist)) * pull).toFixed(1)}px, ${((dy / Math.max(1, dist)) * pull).toFixed(1)}px) scale(1.08)`;
+    } else {
+      orb.style.transform = '';
     }
-  };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', update);
+  }, { passive: true });
 
-  // Interactive caliper scrubbing by clicking/dragging on the left vernier ruler!
-  let dragging = false;
-  const scrubTo = (clientY) => {
-    const rect = rail.getBoundingClientRect();
-    const p = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    window.scrollTo({ top: p * maxScroll, behavior: 'instant' });
-  };
-  rail.addEventListener('pointerdown', (e) => { dragging = true; rail.setPointerCapture(e.pointerId); scrubTo(e.clientY); });
-  rail.addEventListener('pointermove', (e) => { if (dragging) scrubTo(e.clientY); });
-  rail.addEventListener('pointerup', () => { dragging = false; });
-
-  update();
-}
-
-/* ================= 3-Column Interactive Workbench ================= */
-function renderMinimap() {
-  const mm = document.getElementById('wb-minimap');
-  mm.innerHTML = `
-    <div class="wb-minimap-hdr">
-      <span>SPECIMENS</span>
-      <span>50</span>
-    </div>
-    ${CHAPTERS.map((ch) => {
-      const items = PATTERNS.filter((p) => p.edition === ch.id);
-      return `
-        <div class="mm-group">
-          <div class="mm-group-title">${ch.id} ${ch.title.split(' ')[0]}</div>
-          ${items.map((p) => `
-            <button class="mm-item${p.id === state.activeId ? ' active' : ''}" data-mm-id="${p.id}" type="button">
-              <span class="mm-tick"></span>
-              <span class="mm-item-title">${p.id} ${p.title}</span>
-            </button>
-          `).join('')}
-        </div>
-      `;
-    }).join('')}
-  `;
-
-  mm.querySelectorAll('.mm-item').forEach((btn) => {
-    btn.addEventListener('click', () => selectWorkbenchStudy(btn.dataset.mmId));
+  orb.addEventListener('click', () => {
+    const pool = PATTERNS.filter((p) => p.id !== state.activeId);
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    selectStudioStudy(pick.id);
+    showToast(`Loaded ${pick.id} ${pick.title}`);
   });
 }
 
-function mountWorkbenchStage(pattern) {
-  wbCleanups.forEach((fn) => fn());
-  wbCleanups = [];
+/* ================= Instant Bilingual Search Bar ================= */
+function initSearch() {
+  const input = document.getElementById('study-search');
+  const pop = document.getElementById('search-results');
 
-  const col = document.getElementById('wb-stage-col');
-  const stage = document.getElementById('wb-live-stage');
-  col.classList.toggle('theme-dark', pattern.theme === 'dark');
-  stage.innerHTML = '';
+  const renderMatches = (q) => {
+    const clean = q.trim().toLowerCase();
+    if (!clean) {
+      pop.classList.remove('open');
+      pop.innerHTML = '';
+      return;
+    }
+    const hits = PATTERNS.filter((p) =>
+      p.id.includes(clean)
+      || p.title.toLowerCase().includes(clean)
+      || p.titleZh.toLowerCase().includes(clean)
+      || p.promptEn.toLowerCase().includes(clean)
+      || p.promptZh.toLowerCase().includes(clean)
+    ).slice(0, 8);
 
-  document.querySelectorAll('[data-wb-mode]').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.wbMode === state.wbMode);
+    if (!hits.length) {
+      pop.innerHTML = `<div style="padding:12px;font-size:13px;color:var(--ink-muted)">No matching studies</div>`;
+    } else {
+      pop.innerHTML = hits.map((p) => `
+        <button class="sr-item" data-sr-id="${p.id}" type="button">
+          <span><strong>${p.id}</strong> ${p.title} ${p.titleZh ? `<span style="color:var(--ink-muted);margin-left:6px">${p.titleZh}</span>` : ''}</span>
+          <span class="sr-meta">Edition ${p.edition}</span>
+        </button>
+      `).join('');
+      pop.querySelectorAll('.sr-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectStudioStudy(btn.dataset.srId, { scrollToStudio: true });
+          input.value = '';
+          pop.classList.remove('open');
+        });
+      });
+    }
+    pop.classList.add('open');
+  };
+
+  input.addEventListener('input', () => renderMatches(input.value));
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.search-bar-row')) pop.classList.remove('open');
+  });
+}
+
+/* ================= Expansive Studio + Bug-Free Opaque Wipe Curtain ================= */
+function mountStudioStage(pattern) {
+  studioCleanups.forEach((fn) => fn());
+  studioCleanups = [];
+
+  const card = document.getElementById('studio-card');
+  const area = document.getElementById('studio-live-area');
+  const isDark = pattern.theme === 'dark';
+  card.classList.toggle('theme-dark', isDark);
+  area.innerHTML = '';
+
+  document.querySelectorAll('[data-studio-mode]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.studioMode === state.studioMode);
   });
 
-  if (state.wbMode === 'curtain') {
+  if (state.studioMode === 'wipe') {
     const wrap = document.createElement('div');
-    wrap.className = 'curtain-wrap';
+    wrap.className = `curtain-wrap ${isDark ? 'theme-dark' : 'theme-white'}`;
+    wrap.style.setProperty('--wipe', `${state.wipePct}%`);
     wrap.innerHTML = `
       <div class="curtain-layer after"></div>
       <div class="curtain-layer before"></div>
-      <span class="curtain-tag left">BEFORE · Default AI</span>
-      <span class="curtain-tag right">AFTER · Continuity</span>
-      <div class="curtain-line"><div class="curtain-knob">‹›</div></div>
+      <span class="curtain-chip left">BEFORE · Default AI</span>
+      <span class="curtain-chip right">AFTER · Continuity●</span>
+      <div class="curtain-line"><div class="curtain-handle">‹›</div></div>
     `;
-    stage.appendChild(wrap);
+    area.appendChild(wrap);
 
     let dragging = false;
     const setWipe = (clientX) => {
       const r = wrap.getBoundingClientRect();
       if (r.width <= 0) return;
-      const pct = Math.max(8, Math.min(92, ((clientX - r.left) / r.width) * 100));
-      wrap.style.setProperty('--wipe', `${pct.toFixed(2)}%`);
+      state.wipePct = Math.max(8, Math.min(92, ((clientX - r.left) / r.width) * 100));
+      wrap.style.setProperty('--wipe', `${state.wipePct.toFixed(2)}%`);
     };
-    wrap.addEventListener('pointerdown', (e) => { dragging = true; wrap.setPointerCapture(e.pointerId); setWipe(e.clientX); });
-    wrap.addEventListener('pointermove', (e) => { if (dragging) setWipe(e.clientX); });
+    wrap.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      wrap.setPointerCapture(e.pointerId);
+      setWipe(e.clientX);
+    });
+    wrap.addEventListener('pointermove', (e) => {
+      if (dragging) setWipe(e.clientX);
+    });
     wrap.addEventListener('pointerup', () => { dragging = false; });
+    wrap.addEventListener('pointercancel', () => { dragging = false; });
 
-    wbCleanups.push(scheduler.mount(pattern.id, wrap.querySelector('.after'), { alwaysActive: true, mode: 'after', lockedMode: true }));
-    wbCleanups.push(scheduler.mount(pattern.id, wrap.querySelector('.before'), { alwaysActive: true, mode: 'before', lockedMode: true }));
+    studioCleanups.push(scheduler.mount(pattern.id, wrap.querySelector('.after'), { alwaysActive: true, mode: 'after', lockedMode: true }));
+    studioCleanups.push(scheduler.mount(pattern.id, wrap.querySelector('.before'), { alwaysActive: true, mode: 'before', lockedMode: true }));
   } else {
-    wbCleanups.push(scheduler.mount(pattern.id, stage, { alwaysActive: true, mode: state.wbMode, lockedMode: true }));
+    studioCleanups.push(scheduler.mount(pattern.id, area, { alwaysActive: true, mode: state.studioMode, lockedMode: true }));
   }
 }
 
-function selectWorkbenchStudy(id, { scrollToWb = false } = {}) {
+function selectStudioStudy(id, { scrollToStudio = false } = {}) {
   const pattern = PATTERNS.find((p) => p.id === id);
   if (!pattern) return;
   state.activeId = id;
 
-  // Update Radial Dial active state
-  document.getElementById('radial-active-id').textContent = pattern.id;
-  document.querySelectorAll('[data-ed-spoke]').forEach((g) => {
-    g.classList.toggle('active', g.dataset.edSpoke === pattern.edition);
-  });
-
-  // Update Minimap active state (keep centered inside minimap container without scrolling window)
-  const mmEl = document.getElementById('wb-minimap');
-  document.querySelectorAll('.mm-item').forEach((btn) => {
-    const isAct = btn.dataset.mmId === id;
-    btn.classList.toggle('active', isAct);
-    if (isAct && mmEl) {
-      mmEl.scrollTop = Math.max(0, btn.offsetTop - mmEl.clientHeight * 0.42);
-    }
-  });
-
-  // Update Catalog card highlight
-  document.querySelectorAll('.spec-card').forEach((card) => {
-    card.classList.toggle('selected', card.dataset.studyId === id);
-  });
-
-  // Update Editorial Notes
   const ch = CHAPTERS.find((c) => c.id === pattern.edition);
-  document.getElementById('wb-kicker-text').textContent = `${pattern.id} · ${ch ? ch.title.toUpperCase() : pattern.edition}`;
-  document.getElementById('wb-title').textContent = pattern.title;
-  document.getElementById('wb-title-zh').textContent = pattern.titleZh;
-  document.getElementById('wb-prompt').textContent = state.lang === 'zh' ? pattern.promptZh : pattern.promptEn;
-  document.getElementById('wb-code').textContent = pattern.code;
-  document.getElementById('wb-specs').innerHTML = `
+  document.getElementById('studio-badge-txt').textContent = `${pattern.id} · ${ch ? ch.title : pattern.edition}`;
+  document.getElementById('studio-bottom-title').textContent = `${pattern.id} ${pattern.title}${state.lang === 'zh' && pattern.titleZh ? ` · ${pattern.titleZh}` : ''}`;
+
+  document.getElementById('spec-title-lbl').textContent = `AI Prompt · ${pattern.id} ${pattern.title}`;
+  document.getElementById('spec-prompt').textContent = state.lang === 'zh' ? pattern.promptZh : pattern.promptEn;
+  document.getElementById('spec-code').textContent = pattern.code;
+  document.getElementById('spec-copy-prompt').textContent = state.lang === 'zh' ? 'Copy Prompt (中文)' : 'Copy Prompt (EN)';
+  document.getElementById('spec-meta').innerHTML = `
     <span>${pattern.curve}</span>
     <span>${pattern.duration}</span>
-    ${INTERACTIVE_HINTS[pattern.id] ? `<span style="color:var(--orange)">● ${INTERACTIVE_HINTS[pattern.id]}</span>` : ''}
+    ${INTERACTIVE_HINTS[pattern.id] ? `<span style="color:var(--point)">● ${INTERACTIVE_HINTS[pattern.id]}</span>` : ''}
   `;
-  document.getElementById('wb-copy-prompt').textContent = state.lang === 'zh' ? 'Copy Prompt (中文)' : 'Copy Prompt (EN)';
-  document.getElementById('wb-pill-label').textContent = `${pattern.id} ${pattern.title}`;
 
-  mountWorkbenchStage(pattern);
+  document.querySelectorAll('.oai-card').forEach((card) => {
+    card.classList.toggle('active', card.dataset.studyId === id);
+  });
 
-  if (scrollToWb) {
-    document.getElementById('workbench').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  mountStudioStage(pattern);
+
+  if (scrollToStudio) {
+    document.getElementById('studio').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 }
 
-/* ================= Complete 50-Specimen Archival Index ================= */
-function renderCatalog() {
-  catalogCleanups.forEach((fn) => fn());
-  catalogCleanups = [];
+/* ================= 8 OpenAI Editorial Chapters ================= */
+function renderChapters() {
+  galleryCleanups.forEach((fn) => fn());
+  galleryCleanups = [];
 
-  const host = document.getElementById('catalog-chapters');
+  const host = document.getElementById('chapters');
   host.innerHTML = '';
   const frag = document.createDocumentFragment();
 
   CHAPTERS.forEach((ch) => {
     const items = PATTERNS.filter((p) => p.edition === ch.id);
-    const sec = document.createElement('div');
-    sec.className = 'catalog-chapter';
+    const sec = document.createElement('section');
+    sec.className = 'oai-chapter';
     sec.id = `chapter-${ch.id}`;
 
     sec.innerHTML = `
-      <div class="catalog-ch-head">
-        <div><span class="catalog-ch-num">${ch.num} / EDITION ${ch.id}</span></div>
-        <div>
-          <h3 class="catalog-ch-title">${ch.title}<span class="catalog-ch-zh">${ch.titleZh}</span></h3>
-          <p class="catalog-ch-thesis" data-chapter="${ch.id}">${state.lang === 'zh' ? ch.thesisZh : ch.thesis}</p>
+      <div class="oai-chapter-hdr">
+        <div class="oai-chapter-title-row">
+          <span class="oai-chapter-num">${ch.num}</span>
+          <h2 class="oai-chapter-title">${ch.title}</h2>
+          <span class="oai-chapter-zh">${ch.titleZh}</span>
         </div>
+        <p class="oai-chapter-thesis" data-chapter="${ch.id}">${state.lang === 'zh' ? ch.thesisZh : ch.thesis}</p>
       </div>
     `;
 
     const grid = document.createElement('div');
-    grid.className = 'specimen-grid';
+    grid.className = 'oai-grid';
 
     items.forEach((p) => {
       const card = document.createElement('article');
-      card.className = `spec-card${p.id === state.activeId ? ' selected' : ''}`;
+      card.className = `oai-card${p.id === state.activeId ? ' active' : ''}`;
       card.dataset.studyId = p.id;
       card.tabIndex = 0;
 
       const stage = document.createElement('div');
-      stage.className = `spec-stage ${p.theme === 'dark' ? 'theme-dark' : 'theme-white'}`;
+      stage.className = `oai-card-stage ${p.theme === 'dark' ? 'theme-dark' : 'theme-white'}`;
 
-      const hint = INTERACTIVE_HINTS[p.id];
-      const foot = document.createElement('div');
-      foot.className = 'spec-foot';
-      foot.innerHTML = `
-        <div class="spec-foot-left">
-          <span class="spec-id">${p.id}</span>
-          <span class="spec-name">${p.title}</span>
-          <span class="spec-name-zh">${p.titleZh}</span>
+      const meta = document.createElement('div');
+      meta.className = 'oai-card-meta';
+      meta.innerHTML = `
+        <div class="oai-card-title-row">
+          <span class="oai-card-id">${p.id}</span>
+          <h3 class="oai-card-title">${p.title}</h3>
+          <span class="oai-card-zh">${p.titleZh}</span>
         </div>
-        <span class="spec-tag">${hint ? `<span class="spec-play-dot"></span>${hint}` : 'LOAD ↗'}</span>
+        <span class="oai-card-cue">Inspect ↑</span>
       `;
 
       card.appendChild(stage);
-      card.appendChild(foot);
+      card.appendChild(meta);
+
       card.addEventListener('click', (e) => {
         if (e.target.closest('[data-interactive="true"]')) return;
-        selectWorkbenchStudy(p.id, { scrollToWb: true });
+        selectStudioStudy(p.id, { scrollToStudio: true });
       });
 
       grid.appendChild(card);
-      catalogCleanups.push(scheduler.mount(p.id, stage, { alwaysActive: false, mode: 'after', lockedMode: false }));
+      galleryCleanups.push(scheduler.mount(p.id, stage, { alwaysActive: false, mode: 'after', lockedMode: false }));
+
+      const hint = INTERACTIVE_HINTS[p.id];
+      if (hint) {
+        const badge = document.createElement('div');
+        badge.className = 'oai-play-badge';
+        badge.innerHTML = `<span class="blue-dot"></span><span>${hint}</span>`;
+        stage.appendChild(badge);
+      }
     });
 
     sec.appendChild(grid);
@@ -530,26 +487,24 @@ function renderCatalog() {
 /* ================= Language & Skill Modal ================= */
 function syncLangUI() {
   document.body.classList.toggle('lang-zh', state.lang === 'zh');
-  const tocBtn = document.getElementById('toc-lang');
-  if (tocBtn) {
-    tocBtn.textContent = state.lang === 'zh' ? 'Language: 中文 (Switch EN)' : 'Language: EN (切换中文)';
-    tocBtn.classList.toggle('active-lang', state.lang === 'zh');
-  }
-  const wbBtn = document.getElementById('wb-lang-btn');
-  if (wbBtn) wbBtn.textContent = state.lang === 'zh' ? '中文' : 'EN';
+  const lbl = state.lang === 'zh' ? '中文' : 'EN / 中文';
+  document.getElementById('rail-lang').textContent = state.lang === 'zh' ? 'Language: 中文' : 'Language: EN / 中文';
+  document.getElementById('mob-lang').textContent = lbl;
+  document.getElementById('spec-lang-btn').textContent = lbl;
 
   document.querySelectorAll('.lang-tab[data-lang]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.lang === state.lang);
   });
-  document.querySelectorAll('.catalog-ch-thesis[data-chapter]').forEach((el) => {
+  document.querySelectorAll('.oai-chapter-thesis[data-chapter]').forEach((el) => {
     const ch = CHAPTERS.find((c) => c.id === el.dataset.chapter);
     if (ch) el.textContent = state.lang === 'zh' ? ch.thesisZh : ch.thesis;
   });
 
   const p = PATTERNS.find((x) => x.id === state.activeId);
   if (p) {
-    document.getElementById('wb-prompt').textContent = state.lang === 'zh' ? p.promptZh : p.promptEn;
-    document.getElementById('wb-copy-prompt').textContent = state.lang === 'zh' ? 'Copy Prompt (中文)' : 'Copy Prompt (EN)';
+    document.getElementById('spec-prompt').textContent = state.lang === 'zh' ? p.promptZh : p.promptEn;
+    document.getElementById('spec-copy-prompt').textContent = state.lang === 'zh' ? 'Copy Prompt (中文)' : 'Copy Prompt (EN)';
+    document.getElementById('studio-bottom-title').textContent = `${p.id} ${p.title}${state.lang === 'zh' && p.titleZh ? ` · ${p.titleZh}` : ''}`;
   }
   if (state.skillOpen) renderSkillModalBody();
 }
@@ -582,16 +537,16 @@ function renderSkillModalBody() {
     const md = buildSkillMarkdown(state.lang);
     const kb = (new Blob([md]).size / 1024).toFixed(1);
     body.innerHTML = `
-      <div style="padding:14px;border-radius:10px;border:1px solid var(--hairline);background:var(--sheet-subtle);display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div style="padding:14px;border-radius:14px;border:1px solid var(--border);background:var(--surface);display:flex;justify-content:space-between;align-items:center;gap:12px">
         <div>
-          <div style="font-family:var(--font-mono);font-size:12px;font-weight:500">ui-continuity-craft/${state.lang === 'zh' ? 'SKILL.zh-CN.md' : 'SKILL.md'}</div>
-          <div style="font-size:12px;color:var(--ink-muted);margin-top:2px">50 production patterns · ${kb} KB</div>
+          <div style="font-family:var(--font-mono);font-size:12.5px;font-weight:500">ui-continuity-craft/${state.lang === 'zh' ? 'SKILL.zh-CN.md' : 'SKILL.md'}</div>
+          <div style="font-size:12px;color:var(--ink-muted);margin-top:2px">50 production continuity specs · ${kb} KB</div>
         </div>
-        <button class="manual-btn" id="skill-copy-md" type="button">Copy File</button>
+        <button class="oai-btn" id="skill-copy-md" type="button">Copy File</button>
       </div>
-      <pre class="wb-code-block" style="max-height:240px;overflow-y:auto"></pre>
+      <pre class="spec-code-pre" style="max-height:240px;overflow-y:auto"></pre>
     `;
-    body.querySelector('pre').textContent = md.slice(0, 1350) + '\n\n... (all 50 studies included)';
+    body.querySelector('pre').textContent = md.slice(0, 1350) + '\n\n... (all 50 patterns included)';
     body.querySelector('#skill-copy-md').addEventListener('click', () => copyText(md, 'SKILL.md'));
   } else if (state.skillTab === 'cli') {
     const targets = [
@@ -607,7 +562,7 @@ function renderSkillModalBody() {
     `).join('');
     body.querySelectorAll('.cli-copy').forEach((b) => b.addEventListener('click', () => copyText(CLI_SNIPPETS[b.dataset.cli], `${b.dataset.cli} command`)));
   } else {
-    body.innerHTML = `<div style="padding:14px;border-radius:10px;border:1px solid var(--hairline);background:var(--sheet-subtle);font-size:13px;line-height:1.6;max-height:300px;overflow-y:auto;white-space:pre-wrap"></div>`;
+    body.innerHTML = `<div style="padding:14px;border-radius:14px;border:1px solid var(--border);background:var(--surface);font-size:13px;line-height:1.6;max-height:300px;overflow-y:auto;white-space:pre-wrap"></div>`;
     body.querySelector('div').textContent = buildFullSkillPrompt(state.lang);
   }
 }
@@ -617,11 +572,12 @@ function bindEvents() {
     state.lang = state.lang === 'en' ? 'zh' : 'en';
     syncLangUI();
   };
-  document.getElementById('toc-lang').addEventListener('click', toggleLang);
-  document.getElementById('wb-lang-btn').addEventListener('click', toggleLang);
+  document.getElementById('rail-lang').addEventListener('click', toggleLang);
+  document.getElementById('mob-lang').addEventListener('click', toggleLang);
+  document.getElementById('spec-lang-btn').addEventListener('click', toggleLang);
 
-  document.getElementById('scanline-install').addEventListener('click', openSkillModal);
-  document.getElementById('toc-skill').addEventListener('click', openSkillModal);
+  document.getElementById('rail-skill').addEventListener('click', openSkillModal);
+  document.getElementById('mob-skill').addEventListener('click', openSkillModal);
   document.getElementById('skill-close').addEventListener('click', closeSkillModal);
   document.getElementById('skill-backdrop').addEventListener('click', (e) => {
     if (e.target.id === 'skill-backdrop') closeSkillModal();
@@ -637,60 +593,60 @@ function bindEvents() {
     btn.addEventListener('click', () => { state.lang = btn.dataset.lang; syncLangUI(); });
   });
 
-  // Radial Dial interactions
-  document.querySelectorAll('[data-ed-spoke]').forEach((g) => {
-    g.addEventListener('click', () => {
-      const lead = EDITION_LEAD[g.dataset.edSpoke] || '1.1';
-      selectWorkbenchStudy(lead, { scrollToWb: true });
+  // Studio playback controls
+  document.querySelectorAll('[data-studio-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.studioMode = btn.dataset.studioMode;
+      const p = PATTERNS.find((x) => x.id === state.activeId);
+      if (p) mountStudioStage(p);
     });
-  });
-  document.getElementById('radial-center-btn').addEventListener('click', () => {
-    document.getElementById('workbench').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  // Workbench controls
-  document.querySelectorAll('[data-wb-mode]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.wbMode = btn.dataset.wbMode;
-      const p = PATTERNS.find((x) => x.id === state.activeId);
-      if (p) mountWorkbenchStage(p);
-    });
-  });
-  document.getElementById('wb-slowmo-btn').addEventListener('click', () => {
+  document.getElementById('studio-slowmo').addEventListener('click', () => {
     state.slowMo = !state.slowMo;
-    document.getElementById('wb-slowmo-btn').classList.toggle('active', state.slowMo);
+    document.getElementById('studio-slowmo').classList.toggle('active', state.slowMo);
     scheduler.setSlowMo(state.slowMo);
   });
 
   const stepStudy = (delta) => {
     const idx = PATTERNS.findIndex((p) => p.id === state.activeId);
     const next = PATTERNS[(idx + delta + PATTERNS.length) % PATTERNS.length];
-    selectWorkbenchStudy(next.id);
+    selectStudioStudy(next.id);
   };
-  document.getElementById('wb-prev').addEventListener('click', () => stepStudy(-1));
-  document.getElementById('wb-next').addEventListener('click', () => stepStudy(1));
+  document.getElementById('studio-prev').addEventListener('click', () => stepStudy(-1));
+  document.getElementById('studio-next').addEventListener('click', () => stepStudy(1));
 
-  document.getElementById('wb-copy-prompt').addEventListener('click', () => {
+  document.getElementById('spec-copy-prompt').addEventListener('click', () => {
     const p = PATTERNS.find((x) => x.id === state.activeId);
     if (p) copyText(state.lang === 'zh' ? p.promptZh : p.promptEn, `${p.id} Prompt`);
   });
-  document.getElementById('wb-copy-code').addEventListener('click', () => {
+  document.getElementById('spec-copy-code').addEventListener('click', () => {
     const p = PATTERNS.find((x) => x.id === state.activeId);
     if (p) copyText(p.code, `${p.id} Core Recipe`);
   });
 
+  // Active left-rail link highlight on scroll
+  const chEls = CHAPTERS.map((c) => document.getElementById(`chapter-${c.id}`)).filter(Boolean);
+  window.addEventListener('scroll', () => {
+    let activeCh = null;
+    for (const el of chEls) {
+      if (el.getBoundingClientRect().top <= 160) activeCh = el.id.replace('chapter-', '');
+    }
+    document.querySelectorAll('[data-rail-ch]').forEach((a) => {
+      a.classList.toggle('active', a.dataset.railCh === activeCh);
+    });
+    document.querySelector('[data-rail="studio"]')?.classList.toggle('active', !activeCh);
+  }, { passive: true });
+
   window.addEventListener('keydown', (e) => {
     if (state.skillOpen && e.key === 'Escape') { closeSkillModal(); return; }
-    if (state.skillOpen) return;
-    if (e.key === 'ArrowDown' && e.metaKey) { e.preventDefault(); stepStudy(1); }
-    else if (e.key === 'ArrowUp' && e.metaKey) { e.preventDefault(); stepStudy(-1); }
   });
 }
 
 renderShell();
-renderMinimap();
-renderCatalog();
+initEmotiveOrb();
+initSearch();
+renderChapters();
 bindEvents();
 syncLangUI();
-selectWorkbenchStudy(state.activeId, { scrollToWb: false });
-initVernierScanline();
+selectStudioStudy(state.activeId, { scrollToStudio: false });
