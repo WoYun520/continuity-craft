@@ -1,0 +1,25 @@
+{
+  "name": "continuity-craft",
+  "version": "1.0.0",
+  "description": "50 live studies in interface continuity — an anti-AI-slop UI motion skill & interactive 60fps gallery.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": [
+    "ui-motion",
+    "design-engineering",
+    "agent-skills",
+    "claude-code",
+    "cursor-rules",
+    "webgl2",
+    "liquid-glass",
+    "continuity"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}

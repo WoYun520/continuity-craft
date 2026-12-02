@@ -1,0 +1,8 @@
+{
+  "name": "ui-continuity-craft",
+  "version": "1.0.0",
+  "description": "Anti-AI-slop UI motion & continuity engineering skill (50 production patterns across Editions 1.0–8.0) with live interactive 60fps showcase.",
+  "skills": [
+    "skills/ui-continuity-craft"
+  ]
+}
