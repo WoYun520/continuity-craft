@@ -5,16 +5,18 @@ import { DemoScheduler } from './demos/registry.js';
 
 const state = {
   edition: 'all',
-  lang: 'en', // 'en' | 'zh'
+  lang: 'en',        // 'en' | 'zh'
+  wallDark: false,   // false = Warm Exhibition Paper, true = Studio Obsidian
+  wallMode: 'after', // 'after' (Continuity) | 'before' (Default AI)
   slowMo: false,
   heroId: '5.1',
-  heroWipe: 46, // percentage 0..100
+  heroWipe: 44,
   modalId: null,
-  modalTab: 'prompt', // 'prompt' | 'code' | 'specs'
-  modalMode: 'after', // 'after' | 'before' | 'split'
+  modalTab: 'prompt',
+  modalMode: 'after',
   modalPaused: false,
   skillOpen: false,
-  skillTab: 'download', // 'download' | 'cli' | 'raw'
+  skillTab: 'download',
 };
 
 const scheduler = new DemoScheduler();
@@ -74,102 +76,107 @@ function downloadSkillFile() {
 function renderShell() {
   const app = document.getElementById('app');
   app.innerHTML = `
-    <header class="site-header" id="site-header">
-      <div class="header-inner">
-        <a class="wordmark" id="wordmark" href="#top" aria-label="Continuity Craft Home">
-          <span>Continuity</span><span class="wordmark-dot"></span>
+    <header class="studio-bar">
+      <div class="studio-bar-inner">
+        <a class="brand-mark" id="wordmark" href="#top" aria-label="Continuity Studio Home">
+          <span>CONTINUITY</span><span class="brand-dot"></span>
         </a>
-        <div class="header-controls">
-          <button class="ctrl-pill" id="btn-slowmo" type="button" aria-pressed="false">
-            <span>0.3×<span class="hide-sm"> Slow-Mo</span></span>
+        <div class="bar-tools">
+          <button class="tool-seg" id="btn-wall-theme" type="button" title="Toggle Exhibition Paper / Studio Obsidian">
+            <span class="status-pip"></span>
+            <span id="lbl-wall-theme">Paper</span>
           </button>
-          <div class="lang-switch" role="group" aria-label="Language">
-            <button class="lang-btn active" data-lang="en" type="button">EN</button>
-            <button class="lang-btn" data-lang="zh" type="button">中文</button>
-          </div>
-          <button class="ctrl-pill primary" id="btn-install-skill" type="button">
+          <button class="tool-seg" id="btn-wall-mode" type="button" title="Flip all 50 studies between Continuity and Default AI">
+            <span class="status-pip"></span>
+            <span id="lbl-wall-mode">After<span class="hide-sm">: Continuity</span></span>
+          </button>
+          <button class="tool-seg" id="btn-slowmo" type="button" aria-pressed="false">
+            <span class="status-pip"></span>
+            <span>0.3×<span class="hide-sm"> Slow</span></span>
+          </button>
+          <button class="tool-seg" id="btn-lang-toggle" type="button" title="Switch EN / 中文">
+            <span id="lbl-lang">EN / 中文</span>
+          </button>
+          <button class="tool-seg cta" id="btn-install-skill" type="button">
             <span>Install Skill</span>
           </button>
         </div>
       </div>
     </header>
 
-    <main class="main-container" id="top">
-      <section class="masthead">
-        <div class="hero-grid">
-          <div class="hero-copy">
-            <span class="hero-eyebrow">Design Engineering Archive · Editions 1.0–8.0</span>
-            <h1>50 studies in interface continuity.</h1>
-            <p class="masthead-sub">
-              Drag the live curtain to compare default AI output against handcrafted spatial FLIP,
-              tactile physics, real-time WebGL2 optics, and industrial hardware — all running natively at 60 fps.
-            </p>
-            <p class="masthead-sub-zh">
-              拖动右侧幕布，直观对比「普通 AI 硬切」与「Continuity● 连续性动效」——全站 50 项研究均由原生代码实时 60fps 渲染，支持中文副标题与中英文 AI Prompt 一键复制。
-            </p>
-            <div class="hero-actions">
-              <a class="ctrl-pill primary" href="#monograph-anchor" id="btn-browse" style="text-decoration:none">
-                <span>Explore 8 Chapters ↓</span>
-              </a>
-              <button class="ctrl-pill" id="btn-compare-hero" type="button">
-                <span class="interactive-dot"></span>
-                <span>Full Split Compare</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="hero-curtain-card">
-            <div class="curtain-stage theme-white" id="hero-curtain-stage" style="--wipe:46%" aria-label="Drag to compare Default AI versus Continuity">
-              <div class="curtain-layer after" id="hero-layer-after"></div>
-              <div class="curtain-layer before" id="hero-layer-before"></div>
-              <span class="curtain-badge left">BEFORE · Default AI</span>
-              <span class="curtain-badge right">AFTER · Continuity●</span>
-              <div class="curtain-divider">
-                <div class="curtain-handle" aria-hidden="true">‹›</div>
-              </div>
-            </div>
-            <div class="curtain-footer">
-              <div class="curtain-presets" role="group" aria-label="Hero showcase presets">
-                ${HERO_PRESETS.map((hp) => `
-                  <button class="preset-btn${hp.id === state.heroId ? ' active' : ''}" data-hero-id="${hp.id}" type="button">
-                    ${hp.label}
-                  </button>
-                `).join('')}
-              </div>
-              <button class="curtain-inspect" id="hero-inspect-btn" type="button">Inspect study →</button>
-            </div>
-          </div>
-        </div>
-
-        <div id="monograph-anchor" style="scroll-margin-top:84px">
-          <div class="filter-scroll">
-            <div class="filter-bar" id="filter-bar" role="tablist" aria-label="Filter by edition">
-              <div class="filter-capsule" id="filter-capsule"></div>
-              ${EDITIONS.map((ed) => `
-                <button
-                  class="filter-tab${ed.id === state.edition ? ' active' : ''}"
-                  data-edition="${ed.id}"
-                  role="tab"
-                  aria-selected="${ed.id === state.edition ? 'true' : 'false'}"
-                  type="button"
-                >${ed.label}</button>
-              `).join('')}
-            </div>
-          </div>
-
-          <div class="filter-meta">
-            <span id="filter-count">Showing 50 studies across 8 chapters · 13 interactive playgrounds</span>
-            <span style="font-family:var(--font-mono);font-size:12px;color:var(--ink-faint)">60 fps · WebGL2 / Canvas / SVG / CSS</span>
+    <main class="exhibition-wrap" id="top">
+      <section class="poster-masthead">
+        <h1 class="poster-title">CONTINUITY<span class="poster-title-dot">.</span></h1>
+        <div class="poster-meta">
+          <span class="poster-kicker">Specimen Archive · Editions 01—08</span>
+          <p class="poster-desc">
+            Fifty live interface motion specimens engineered in native WebGL2, Canvas, SVG, and CSS.
+            Zero video loops. Zero framework lock-in. Flip the wall between Paper &amp; Obsidian, or toggle Default AI vs. Continuity live.
+          </p>
+          <p class="poster-desc-zh">
+            50 项零视频纯代码 60fps 交互动效标本馆——支持一键切换浅纸/暗黑画廊幕墙，支持全墙实时对比「普通 AI 硬切」与「Continuity● 连续性动效」，点击任意标本即可查看中英文 AI Prompt。
+          </p>
+          <div class="poster-stats">
+            <span>50 SPECIMENS</span>
+            <span>13 PLAYABLE</span>
+            <span>60 FPS NATIVE</span>
           </div>
         </div>
       </section>
 
+      <section class="hero-specimen-band" aria-label="Interactive Before and After Curtain">
+        <aside class="hero-rail">
+          <div>
+            <div class="rail-label">00 / Live Curtain Comparison</div>
+            <div class="preset-stack" role="group" aria-label="Curtain presets">
+              ${HERO_PRESETS.map((hp) => `
+                <button class="preset-row${hp.id === state.heroId ? ' active' : ''}" data-hero-id="${hp.id}" type="button">
+                  <span class="preset-num">${hp.id}</span>
+                  <span class="preset-name">${hp.label}</span>
+                  <span class="preset-num">↗</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="rail-foot">
+            <p class="rail-hint">Drag the hairline divider across the live specimen to slice Default AI output against Continuity physics.</p>
+            <button class="text-link-btn" id="hero-inspect-btn" type="button">Inspect specimen &amp; prompt →</button>
+            <button class="text-link-btn" id="hero-split-btn" type="button">Open stacked split view →</button>
+          </div>
+        </aside>
+
+        <div class="curtain-stage theme-white" id="hero-curtain-stage" style="--wipe:44%" aria-label="Drag divider to compare Before and After">
+          <div class="curtain-layer after" id="hero-layer-after"></div>
+          <div class="curtain-layer before" id="hero-layer-before"></div>
+          <span class="curtain-tag left">BEFORE · DEFAULT AI</span>
+          <span class="curtain-tag right">AFTER · CONTINUITY●</span>
+          <div class="curtain-divider">
+            <div class="curtain-handle" aria-hidden="true">‹›</div>
+          </div>
+        </div>
+      </section>
+
+      <nav class="index-strip" aria-label="Filter editions">
+        <div class="index-tabs" id="index-tabs" role="tablist">
+          <div class="index-underline" id="index-underline"></div>
+          ${EDITIONS.map((ed) => `
+            <button
+              class="index-tab${ed.id === state.edition ? ' active' : ''}"
+              data-edition="${ed.id}"
+              role="tab"
+              aria-selected="${ed.id === state.edition ? 'true' : 'false'}"
+              type="button"
+            >${ed.label.toUpperCase()}</button>
+          `).join('')}
+        </div>
+      </nav>
+
       <section class="monograph-flow" id="monograph-flow" aria-live="polite"></section>
     </main>
 
-    <footer class="site-footer">
-      <span>Continuity● — Interface Motion &amp; Craft Archive · Editions 1.0–8.0</span>
-      <span>Pure native WebGL2, Canvas, SVG &amp; CSS · Zero video loops</span>
+    <footer class="studio-footer">
+      <span>CONTINUITY● — INTERFACE MOTION SPECIMEN WALL · EDITIONS 1.0–8.0</span>
+      <span>WEBGL2 / CANVAS 2D / SVG / GPU CSS · ZERO VIDEO LOOPS</span>
     </footer>
 
     <!-- Detail Lightbox Modal -->
@@ -180,19 +187,19 @@ function renderShell() {
             <div class="mode-switch" role="group" aria-label="Comparison Mode">
               <button class="mode-btn active" data-mode="after" type="button">Continuity●</button>
               <button class="mode-btn" data-mode="before" type="button">Default AI</button>
-              <button class="mode-btn" data-mode="split" type="button">Split Compare</button>
+              <button class="mode-btn" data-mode="split" type="button">Split</button>
             </div>
-            <span id="modal-interactive-hint" style="font-size:12px;color:var(--ink-muted);display:none"></span>
+            <span id="modal-interactive-hint" style="font-family:var(--font-mono);font-size:11px;color:var(--ink-muted);display:none"></span>
           </div>
           <div class="modal-stage-area theme-white" id="modal-stage"></div>
           <div class="modal-stage-bar">
             <div style="display:flex;align-items:center;gap:8px">
-              <button class="ctrl-pill" id="modal-pause" type="button">Pause</button>
-              <button class="ctrl-pill" id="modal-slowmo" type="button">0.3× Slow-Mo</button>
+              <button class="flat-btn" id="modal-pause" type="button">Pause</button>
+              <button class="flat-btn" id="modal-slowmo" type="button">0.3× Slow</button>
             </div>
             <div style="display:flex;align-items:center;gap:8px">
-              <button class="ctrl-pill" id="modal-prev" type="button">← Prev</button>
-              <button class="ctrl-pill" id="modal-next" type="button">Next →</button>
+              <button class="flat-btn" id="modal-prev" type="button">← Prev</button>
+              <button class="flat-btn" id="modal-next" type="button">Next →</button>
             </div>
           </div>
         </div>
@@ -200,8 +207,8 @@ function renderShell() {
         <div class="modal-info-col">
           <div class="modal-info-hdr">
             <div>
-              <div id="modal-meta" style="font-size:12px;font-weight:500;color:var(--ink-muted);margin-bottom:3px"></div>
-              <h2 id="modal-title" style="font-size:22px;font-weight:600;letter-spacing:-0.025em;line-height:1.15"></h2>
+              <div id="modal-meta" style="font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);margin-bottom:4px"></div>
+              <h2 id="modal-title" style="font-size:21px;font-weight:600;letter-spacing:-0.025em;line-height:1.15"></h2>
               <div id="modal-title-zh" style="font-size:13px;color:var(--ink-muted);margin-top:3px;display:none"></div>
             </div>
             <button class="modal-close" id="modal-close" type="button" aria-label="Close modal">✕</button>
@@ -210,20 +217,20 @@ function renderShell() {
           <div class="modal-tabs">
             <div class="modal-tab-group" role="tablist">
               <button class="modal-tab active" data-tab="prompt" type="button">AI Prompt</button>
-              <button class="modal-tab" data-tab="code" type="button">Core Recipe</button>
+              <button class="modal-tab" data-tab="code" type="button">Recipe</button>
               <button class="modal-tab" data-tab="specs" type="button">Specs</button>
             </div>
-            <div class="lang-switch" id="modal-lang-switch" role="group" aria-label="Modal Prompt Language">
-              <button class="lang-btn active" data-lang="en" type="button">EN</button>
-              <button class="lang-btn" data-lang="zh" type="button">中文</button>
+            <div class="lang-inline" role="group" aria-label="Prompt Language">
+              <button class="lang-inline-btn active" data-lang="en" type="button">EN</button>
+              <button class="lang-inline-btn" data-lang="zh" type="button">中文</button>
             </div>
           </div>
 
           <div class="modal-body" id="modal-body"></div>
 
           <div class="copy-bar">
-            <span id="modal-copy-hint" style="font-size:12px;color:var(--ink-muted)">Paste into Cursor, Claude Code, or Antigravity</span>
-            <button class="ctrl-pill primary" id="modal-copy-btn" type="button">Copy Prompt</button>
+            <span id="modal-copy-hint" style="font-family:var(--font-mono);font-size:11px;color:var(--ink-faint)">Cursor / Claude Code / Antigravity</span>
+            <button class="flat-btn primary" id="modal-copy-btn" type="button">Copy Prompt</button>
           </div>
         </div>
       </div>
@@ -234,31 +241,31 @@ function renderShell() {
       <div class="skill-shell" id="skill-shell">
         <div class="modal-info-hdr">
           <div>
-            <div style="font-size:12px;font-weight:500;color:var(--ink-muted);margin-bottom:3px">Agent Skill · Editions 1.0–8.0 (50 Patterns)</div>
-            <h2 style="font-size:21px;font-weight:600;letter-spacing:-0.025em">Install Continuity Skill</h2>
+            <div style="font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);margin-bottom:4px">AGENT SKILL · EDITIONS 1.0–8.0 (50 PATTERNS)</div>
+            <h2 style="font-size:20px;font-weight:600;letter-spacing:-0.025em">Install Continuity Skill</h2>
           </div>
           <button class="modal-close" id="skill-close" type="button" aria-label="Close skill modal">✕</button>
         </div>
 
         <div class="modal-tabs">
           <div class="modal-tab-group" role="tablist">
-            <button class="modal-tab skill-tab active" data-skill-tab="download" type="button">SKILL.md File</button>
+            <button class="modal-tab skill-tab active" data-skill-tab="download" type="button">SKILL.md</button>
             <button class="modal-tab skill-tab" data-skill-tab="cli" type="button">CLI Setup</button>
             <button class="modal-tab skill-tab" data-skill-tab="raw" type="button">Raw Prompt</button>
           </div>
-          <div class="lang-switch" role="group" aria-label="Skill Prompt Language">
-            <button class="lang-btn active" data-lang="en" type="button">EN</button>
-            <button class="lang-btn" data-lang="zh" type="button">中文</button>
+          <div class="lang-inline" role="group" aria-label="Skill Language">
+            <button class="lang-inline-btn active" data-lang="en" type="button">EN</button>
+            <button class="lang-inline-btn" data-lang="zh" type="button">中文</button>
           </div>
         </div>
 
         <div class="modal-body" id="skill-body"></div>
 
         <div class="copy-bar">
-          <span style="font-size:12px;color:var(--ink-muted)">Compatible with Antigravity, Claude Code &amp; Cursor</span>
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--ink-faint)">Antigravity · Claude Code · Cursor</span>
           <div style="display:flex;gap:8px">
-            <button class="ctrl-pill" id="skill-copy-all" type="button">Copy All 50</button>
-            <button class="ctrl-pill primary" id="skill-download-btn" type="button">Download SKILL.md</button>
+            <button class="flat-btn" id="skill-copy-all" type="button">Copy All 50</button>
+            <button class="flat-btn primary" id="skill-download-btn" type="button">Download SKILL.md</button>
           </div>
         </div>
       </div>
@@ -282,12 +289,12 @@ function mountHeroCurtain(studyId) {
   stage.className = `curtain-stage ${pattern.theme === 'dark' ? 'theme-dark' : 'theme-white'}`;
   stage.style.setProperty('--wipe', `${state.heroWipe}%`);
 
-  document.querySelectorAll('.preset-btn').forEach((btn) => {
+  document.querySelectorAll('.preset-row').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.heroId === pattern.id);
   });
 
-  heroCleanups.push(scheduler.mount(pattern.id, layerAfter, { alwaysActive: true, mode: 'after' }));
-  heroCleanups.push(scheduler.mount(pattern.id, layerBefore, { alwaysActive: true, mode: 'before' }));
+  heroCleanups.push(scheduler.mount(pattern.id, layerAfter, { alwaysActive: true, mode: 'after', lockedMode: true }));
+  heroCleanups.push(scheduler.mount(pattern.id, layerBefore, { alwaysActive: true, mode: 'before', lockedMode: true }));
 }
 
 function bindHeroCurtainDrag() {
@@ -315,26 +322,27 @@ function bindHeroCurtainDrag() {
   stage.addEventListener('pointercancel', () => { dragging = false; });
 }
 
-function positionFilterCapsule() {
-  const bar = document.getElementById('filter-bar');
-  const cap = document.getElementById('filter-capsule');
-  const active = bar?.querySelector('.filter-tab.active');
-  if (!cap || !active) return;
-  cap.style.left = `${active.offsetLeft}px`;
-  cap.style.width = `${active.offsetWidth}px`;
+function positionIndexUnderline() {
+  const tabs = document.getElementById('index-tabs');
+  const bar = document.getElementById('index-underline');
+  const active = tabs?.querySelector('.index-tab.active');
+  if (!bar || !active) return;
+  bar.style.left = `${active.offsetLeft}px`;
+  bar.style.width = `${active.offsetWidth}px`;
 }
 
-function syncLangButtons() {
+function syncLangUI() {
   document.body.classList.toggle('lang-zh', state.lang === 'zh');
-  document.querySelectorAll('.lang-btn[data-lang]').forEach((btn) => {
+  document.getElementById('btn-lang-toggle')?.classList.toggle('active', state.lang === 'zh');
+  document.getElementById('lbl-lang').textContent = state.lang === 'zh' ? '中文' : 'EN';
+
+  document.querySelectorAll('.lang-inline-btn[data-lang]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.lang === state.lang);
   });
-  // Update chapter thesis lines seamlessly between EN and ZH
   document.querySelectorAll('.chapter-thesis[data-chapter]').forEach((el) => {
     const ch = CHAPTERS.find((c) => c.id === el.dataset.chapter);
     if (ch) el.textContent = state.lang === 'zh' ? ch.thesisZh : ch.thesis;
   });
-  // Update hero preset labels cleanly (keep English primary, concise)
   if (state.modalId) {
     const pattern = PATTERNS.find((p) => p.id === state.modalId);
     const zhEl = document.getElementById('modal-title-zh');
@@ -347,7 +355,28 @@ function syncLangButtons() {
   if (state.skillOpen) renderSkillModalBody();
 }
 
-function syncSlowMoButtons() {
+function syncWallThemeUI() {
+  document.body.classList.toggle('wall-dark', state.wallDark);
+  const btn = document.getElementById('btn-wall-theme');
+  const lbl = document.getElementById('lbl-wall-theme');
+  btn?.classList.toggle('active', state.wallDark);
+  if (lbl) lbl.textContent = state.wallDark ? 'Obsidian' : 'Paper';
+}
+
+function syncWallModeUI() {
+  const btn = document.getElementById('btn-wall-mode');
+  const lbl = document.getElementById('lbl-wall-mode');
+  const isBefore = state.wallMode === 'before';
+  btn?.classList.toggle('active', isBefore);
+  if (lbl) {
+    lbl.innerHTML = isBefore
+      ? 'Before<span class="hide-sm">: Default AI</span>'
+      : 'After<span class="hide-sm">: Continuity</span>';
+  }
+  scheduler.setWallMode(state.wallMode);
+}
+
+function syncSlowMoUI() {
   const hdrBtn = document.getElementById('btn-slowmo');
   const modBtn = document.getElementById('modal-slowmo');
   [hdrBtn, modBtn].forEach((btn) => {
@@ -358,53 +387,51 @@ function syncSlowMoButtons() {
   scheduler.setSlowMo(state.slowMo);
 }
 
-function createStudyCard(p) {
-  const card = document.createElement('article');
-  card.className = 'study-card';
-  card.tabIndex = 0;
-  card.setAttribute('role', 'button');
-  card.setAttribute('aria-label', `${p.id} ${p.title}`);
+function createSpecimenCell(p) {
+  const cell = document.createElement('article');
+  cell.className = 'specimen-cell';
+  cell.tabIndex = 0;
+  cell.setAttribute('role', 'button');
+  cell.setAttribute('aria-label', `${p.id} ${p.title}`);
 
-  const stage = document.createElement('div');
-  stage.className = `study-stage ${p.theme === 'dark' ? 'theme-dark' : 'theme-white'}`;
-
-  const footer = document.createElement('div');
-  footer.className = 'study-footer';
-  footer.innerHTML = `
-    <div class="study-title-group">
-      <span class="study-id">${p.id}</span>
-      <h3 class="study-title">${p.title}</h3>
-      <span class="study-title-zh">${p.titleZh}</span>
+  const hint = INTERACTIVE_HINTS[p.id];
+  const head = document.createElement('div');
+  head.className = 'specimen-head';
+  head.innerHTML = `
+    <div class="specimen-label">
+      <span class="specimen-id">${p.id}</span>
+      <h3 class="specimen-name">${p.title}</h3>
+      <span class="specimen-name-zh">${p.titleZh}</span>
     </div>
-    <span class="study-action">Inspect →</span>
+    <span class="specimen-cue">
+      ${hint ? `<span class="live-dot"></span><span>${hint}</span>` : '<span>Inspect ↗</span>'}
+    </span>
   `;
 
-  card.appendChild(stage);
-  card.appendChild(footer);
+  const wrap = document.createElement('div');
+  wrap.className = 'specimen-stage-wrap';
+  const stage = document.createElement('div');
+  stage.className = `study-stage ${p.theme === 'dark' ? 'theme-dark' : 'theme-white'}`;
+  wrap.appendChild(stage);
 
-  card.addEventListener('click', (e) => {
+  cell.appendChild(head);
+  cell.appendChild(wrap);
+
+  cell.addEventListener('click', (e) => {
     if (e.target.closest('[data-interactive="true"]')) return;
-    openModal(p.id, 'after');
+    openModal(p.id, state.wallMode);
   });
-  card.addEventListener('keydown', (e) => {
+  cell.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      openModal(p.id, 'after');
+      openModal(p.id, state.wallMode);
     }
   });
 
-  const cleanup = scheduler.mount(p.id, stage, { alwaysActive: false, mode: 'after' });
+  const cleanup = scheduler.mount(p.id, stage, { alwaysActive: false, mode: state.wallMode, lockedMode: false });
   cardCleanups.push(cleanup);
 
-  const hint = INTERACTIVE_HINTS[p.id];
-  if (hint) {
-    const badge = document.createElement('div');
-    badge.className = 'interactive-badge';
-    badge.innerHTML = `<span class="interactive-dot"></span><span>${hint}</span>`;
-    stage.appendChild(badge);
-  }
-
-  return card;
+  return cell;
 }
 
 function renderGallery() {
@@ -412,16 +439,10 @@ function renderGallery() {
   cardCleanups = [];
 
   const flow = document.getElementById('monograph-flow');
-  const countEl = document.getElementById('filter-count');
   const list = getFilteredPatterns();
-  const interactiveCount = list.filter((p) => INTERACTIVE_HINTS[p.id]).length;
   const activeChapters = state.edition === 'all'
     ? CHAPTERS
     : CHAPTERS.filter((c) => c.id === state.edition);
-
-  countEl.textContent = state.edition === 'all'
-    ? `Showing ${list.length} studies across 8 chapters · ${interactiveCount} interactive playgrounds`
-    : `Showing ${list.length} studies in ${getEditionLabel(state.edition)}${interactiveCount ? ` · ${interactiveCount} interactive` : ''}`;
 
   flow.innerHTML = '';
   const frag = document.createDocumentFragment();
@@ -430,30 +451,31 @@ function renderGallery() {
     const chapterPatterns = list.filter((p) => p.edition === ch.id);
     if (!chapterPatterns.length) return;
 
-    const section = document.createElement('section');
-    section.className = 'chapter-section';
+    const block = document.createElement('section');
+    block.className = 'chapter-block';
 
-    const hdr = document.createElement('div');
-    hdr.className = 'chapter-header';
-    hdr.innerHTML = `
-      <div class="chapter-title-row">
-        <span class="chapter-num">${ch.num}</span>
-        <h2 class="chapter-title">${ch.title}</h2>
-        <span class="chapter-title-zh">${ch.titleZh}</span>
+    const banner = document.createElement('div');
+    banner.className = 'chapter-banner';
+    banner.innerHTML = `
+      <span class="chapter-index">${ch.num} / ${ch.id}</span>
+      <div class="chapter-heading-wrap">
+        <h2 class="chapter-heading">${ch.title}</h2>
+        <span class="chapter-heading-zh">${ch.titleZh}</span>
       </div>
-      <div class="chapter-thesis-wrap">
+      <div class="chapter-thesis-col">
         <p class="chapter-thesis" data-chapter="${ch.id}">${state.lang === 'zh' ? ch.thesisZh : ch.thesis}</p>
-        <span class="chapter-count">${chapterPatterns.length} studies</span>
+        <span class="chapter-count">${chapterPatterns.length} SPECIMENS</span>
       </div>
     `;
 
-    const grid = document.createElement('div');
-    grid.className = 'gallery-grid';
-    chapterPatterns.forEach((p) => grid.appendChild(createStudyCard(p)));
+    // 8-item Chapter 1.0 uses 2-col (4 clean rows); 6-item Chapters 2.0–8.0 use expansive 3-col wall (2 clean rows, zero orphans!)
+    const wall = document.createElement('div');
+    wall.className = `specimen-wall${chapterPatterns.length === 8 ? ' cols-2' : ''}`;
+    chapterPatterns.forEach((p) => wall.appendChild(createSpecimenCell(p)));
 
-    section.appendChild(hdr);
-    section.appendChild(grid);
-    frag.appendChild(section);
+    block.appendChild(banner);
+    block.appendChild(wall);
+    frag.appendChild(block);
   });
 
   flow.appendChild(frag);
@@ -476,13 +498,13 @@ function mountModalStage(pattern) {
     hintEl.style.display = 'inline-flex';
     hintEl.style.alignItems = 'center';
     hintEl.style.gap = '6px';
-    hintEl.innerHTML = `<span class="interactive-dot"></span><span>Interactive · ${hint}</span>`;
+    hintEl.innerHTML = `<span class="live-dot"></span><span>${hint}</span>`;
   } else if (state.modalMode === 'before') {
     hintEl.style.display = 'inline-flex';
     hintEl.textContent = 'Default AI · Abrupt state cut';
   } else if (state.modalMode === 'split') {
     hintEl.style.display = 'inline-flex';
-    hintEl.textContent = 'Synced side-by-side';
+    hintEl.textContent = 'Synced comparison';
   } else {
     hintEl.style.display = 'none';
   }
@@ -519,14 +541,14 @@ function mountModalStage(pattern) {
     wrap.appendChild(botPane);
     stage.appendChild(wrap);
 
-    modalCleanups.push(scheduler.mount(pattern.id, topTarget, { alwaysActive: true, mode: 'before' }));
-    modalCleanups.push(scheduler.mount(pattern.id, botTarget, { alwaysActive: true, mode: 'after' }));
+    modalCleanups.push(scheduler.mount(pattern.id, topTarget, { alwaysActive: true, mode: 'before', lockedMode: true }));
+    modalCleanups.push(scheduler.mount(pattern.id, botTarget, { alwaysActive: true, mode: 'after', lockedMode: true }));
   } else {
-    modalCleanups.push(scheduler.mount(pattern.id, stage, { alwaysActive: true, mode: state.modalMode }));
+    modalCleanups.push(scheduler.mount(pattern.id, stage, { alwaysActive: true, mode: state.modalMode, lockedMode: true }));
   }
 }
 
-function openModal(id, mode = state.modalMode || 'after') {
+function openModal(id, mode = 'after') {
   const pattern = PATTERNS.find((p) => p.id === id);
   if (!pattern) return;
   closeSkillModal();
@@ -540,7 +562,7 @@ function openModal(id, mode = state.modalMode || 'after') {
   pauseBtn.textContent = 'Pause';
   pauseBtn.classList.remove('active');
 
-  document.getElementById('modal-meta').textContent = `Study ${pattern.id} · ${getEditionLabel(pattern.edition)}`;
+  document.getElementById('modal-meta').textContent = `SPECIMEN ${pattern.id} · ${getEditionLabel(pattern.edition).toUpperCase()}`;
   document.getElementById('modal-title').textContent = pattern.title;
   const zhEl = document.getElementById('modal-title-zh');
   zhEl.textContent = pattern.titleZh;
@@ -593,25 +615,24 @@ function renderModalContent() {
     body.innerHTML = `<div class="prompt-box"></div>`;
     body.querySelector('.prompt-box').textContent = prompt;
     copyBtn.textContent = state.lang === 'zh' ? 'Copy Prompt (中文)' : 'Copy Prompt (EN)';
-    hint.textContent = 'Paste directly into Cursor, Claude Code, or Antigravity';
+    hint.textContent = 'Cursor · Claude Code · Antigravity';
   } else if (state.modalTab === 'code') {
     body.innerHTML = `<pre class="code-box"></pre>`;
     body.querySelector('.code-box').textContent = pattern.code;
-    copyBtn.textContent = 'Copy Core Recipe';
+    copyBtn.textContent = 'Copy Recipe';
     hint.textContent = 'Framework-agnostic transform / shader recipe';
   } else {
     body.innerHTML = `
       <div class="spec-list">
-        <div class="spec-item"><span class="spec-key">Study ID</span><span class="spec-val">${pattern.id}</span></div>
-        <div class="spec-item"><span class="spec-key">Edition</span><span class="spec-val">${getEditionLabel(pattern.edition)}</span></div>
-        <div class="spec-item"><span class="spec-key">Motion Curve</span><span class="spec-val">${pattern.curve}</span></div>
-        <div class="spec-item"><span class="spec-key">Nominal Timing</span><span class="spec-val">${pattern.duration}</span></div>
-        <div class="spec-item"><span class="spec-key">Interactive Mode</span><span class="spec-val">${INTERACTIVE_HINTS[pattern.id] ? `Yes (${INTERACTIVE_HINTS[pattern.id]})` : 'Continuous 60fps loop'}</span></div>
-        <div class="spec-item"><span class="spec-key">Stage Surface</span><span class="spec-val">${pattern.theme === 'dark' ? 'Velvet Obsidian (#0A0A0D)' : 'Gallery White (#FAFAF8)'}</span></div>
+        <div class="spec-item"><span class="spec-key">SPECIMEN ID</span><span class="spec-val">${pattern.id}</span></div>
+        <div class="spec-item"><span class="spec-key">EDITION</span><span class="spec-val">${getEditionLabel(pattern.edition)}</span></div>
+        <div class="spec-item"><span class="spec-key">MOTION CURVE</span><span class="spec-val">${pattern.curve}</span></div>
+        <div class="spec-item"><span class="spec-key">TIMING</span><span class="spec-val">${pattern.duration}</span></div>
+        <div class="spec-item"><span class="spec-key">INTERACTION</span><span class="spec-val">${INTERACTIVE_HINTS[pattern.id] ? `Playable (${INTERACTIVE_HINTS[pattern.id]})` : 'Continuous 60fps'}</span></div>
       </div>
     `;
     copyBtn.textContent = state.lang === 'zh' ? 'Copy Prompt (中文)' : 'Copy Prompt (EN)';
-    hint.textContent = 'Desktop target: 2/3 mobile duration · Reduced motion: 150ms fade';
+    hint.textContent = 'Desktop: 2/3 mobile duration · Reduced motion: 150ms fade';
   }
 }
 
@@ -647,10 +668,10 @@ function renderSkillModalBody() {
     body.innerHTML = `
       <div class="skill-file-card">
         <div>
-          <div style="font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--ink)">ui-continuity-craft/${state.lang === 'zh' ? 'SKILL.zh-CN.md' : 'SKILL.md'}</div>
+          <div style="font-family:var(--font-mono);font-size:12.5px;font-weight:600;color:var(--ink)">ui-continuity-craft/${state.lang === 'zh' ? 'SKILL.zh-CN.md' : 'SKILL.md'}</div>
           <div style="font-size:12px;color:var(--ink-muted);margin-top:3px">50 production continuity patterns · ${kb} KB · ${state.lang === 'zh' ? '中文规范版' : 'English Spec'}</div>
         </div>
-        <button class="ctrl-pill" id="skill-copy-md" type="button">Copy SKILL.md</button>
+        <button class="flat-btn" id="skill-copy-md" type="button">Copy SKILL.md</button>
       </div>
       <div class="prompt-box" style="max-height:240px;overflow-y:auto;font-family:var(--font-mono);font-size:12px"></div>
     `;
@@ -682,18 +703,14 @@ function renderSkillModalBody() {
 }
 
 function bindEvents() {
-  window.addEventListener('scroll', () => {
-    document.getElementById('site-header')?.classList.toggle('scrolled', window.scrollY > 8);
-  }, { passive: true });
-
   const selectEdition = (ed) => {
     state.edition = ed;
-    document.querySelectorAll('.filter-tab').forEach((btn) => {
+    document.querySelectorAll('.index-tab').forEach((btn) => {
       const isAct = btn.dataset.edition === ed;
       btn.classList.toggle('active', isAct);
       btn.setAttribute('aria-selected', String(isAct));
     });
-    positionFilterCapsule();
+    positionIndexUnderline();
     renderGallery();
   };
 
@@ -703,28 +720,52 @@ function bindEvents() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
-  // Hero Curtain controls
-  bindHeroCurtainDrag();
-  document.querySelectorAll('.preset-btn').forEach((btn) => {
-    btn.addEventListener('click', () => mountHeroCurtain(btn.dataset.heroId));
+  // Top studio switches
+  document.getElementById('btn-wall-theme').addEventListener('click', () => {
+    state.wallDark = !state.wallDark;
+    syncWallThemeUI();
   });
-  document.getElementById('hero-inspect-btn').addEventListener('click', () => openModal(state.heroId, 'after'));
-  document.getElementById('btn-compare-hero').addEventListener('click', () => openModal(state.heroId, 'split'));
+
+  document.getElementById('btn-wall-mode').addEventListener('click', () => {
+    state.wallMode = state.wallMode === 'after' ? 'before' : 'after';
+    syncWallModeUI();
+    showToast(state.wallMode === 'before' ? 'Wall mode: Default AI (abrupt)' : 'Wall mode: Continuity● (60fps)');
+  });
 
   const toggleSlowMo = () => {
     state.slowMo = !state.slowMo;
-    syncSlowMoButtons();
+    syncSlowMoUI();
   };
   document.getElementById('btn-slowmo').addEventListener('click', toggleSlowMo);
   document.getElementById('modal-slowmo').addEventListener('click', toggleSlowMo);
 
-  document.querySelectorAll('.lang-btn[data-lang]').forEach((btn) => {
+  document.getElementById('btn-lang-toggle').addEventListener('click', () => {
+    state.lang = state.lang === 'en' ? 'zh' : 'en';
+    syncLangUI();
+  });
+
+  document.querySelectorAll('.lang-inline-btn[data-lang]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.lang = btn.dataset.lang;
-      syncLangButtons();
+      syncLangUI();
     });
   });
 
+  // Hero Curtain controls
+  bindHeroCurtainDrag();
+  document.querySelectorAll('.preset-row').forEach((btn) => {
+    btn.addEventListener('click', () => mountHeroCurtain(btn.dataset.heroId));
+  });
+  document.getElementById('hero-inspect-btn').addEventListener('click', () => openModal(state.heroId, 'after'));
+  document.getElementById('hero-split-btn').addEventListener('click', () => openModal(state.heroId, 'split'));
+
+  // Edition index tabs
+  document.querySelectorAll('.index-tab').forEach((btn) => {
+    btn.addEventListener('click', () => selectEdition(btn.dataset.edition));
+  });
+  window.addEventListener('resize', positionIndexUnderline);
+
+  // Skill modal
   document.getElementById('btn-install-skill').addEventListener('click', openSkillModal);
   document.getElementById('skill-close').addEventListener('click', closeSkillModal);
   document.getElementById('skill-backdrop').addEventListener('click', (e) => {
@@ -741,13 +782,7 @@ function bindEvents() {
     });
   });
 
-  document.querySelectorAll('.filter-tab').forEach((btn) => {
-    btn.addEventListener('click', () => selectEdition(btn.dataset.edition));
-  });
-
-  window.addEventListener('resize', positionFilterCapsule);
-
-  // Modal controls
+  // Detail modal controls
   document.getElementById('modal-close').addEventListener('click', closeModal);
   document.getElementById('modal-backdrop').addEventListener('click', (e) => {
     if (e.target.id === 'modal-backdrop') closeModal();
@@ -808,6 +843,9 @@ function bindEvents() {
 
 renderShell();
 bindEvents();
+syncWallThemeUI();
+syncWallModeUI();
+syncLangUI();
 mountHeroCurtain(state.heroId);
 renderGallery();
-requestAnimationFrame(positionFilterCapsule);
+requestAnimationFrame(positionIndexUnderline);

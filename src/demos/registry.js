@@ -67,7 +67,16 @@ export class DemoScheduler {
     this.paused = Boolean(flag);
   }
 
-  mount(id, container, { alwaysActive = false, mode = 'after' } = {}) {
+  setWallMode(mode) {
+    for (const item of this.entries.values()) {
+      if (item.lockedMode) continue;
+      item.mode = mode;
+      item.stageEl.classList.toggle('mode-before', mode === 'before');
+      if (item.alwaysActive || item.visible) this.tickEntry(item);
+    }
+  }
+
+  mount(id, container, { alwaysActive = false, mode = 'after', lockedMode = false } = {}) {
     const factory = DEMO_MAP[id];
     if (!factory) {
       container.innerHTML = `<div style="font-size:13px;opacity:.5">Study ${id}</div>`;
@@ -84,6 +93,8 @@ export class DemoScheduler {
       id,
       tick,
       mode,
+      lockedMode,
+      stageEl: stage.inner,
       visible: alwaysActive,
       alwaysActive,
       destroy: () => {
