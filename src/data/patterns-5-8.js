@@ -106,7 +106,7 @@ pill.textContent = '$' + lerp(pts[i0].v, pts[i1].v, frac).toFixed(2);`
 else span.textContent = GLYPHS[(tick + i * 7) % GLYPHS.length];`
   },
   {
-    id: '6.4', edition: '6.0', theme: 'white',
+    id: '6.4', edition: '6.0', theme: 'dark',
     title: 'Concentric Activity Rings',
     subtitle: 'Three rounded-cap progress arcs fill smoothly with staggered easing and live readout.',
     curve: 'cubic-bezier(.32, .72, 0, 1)', duration: 'staggered arc fill',
