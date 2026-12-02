@@ -221,7 +221,7 @@ led.style.boxShadow = on ? '0 0 14px rgba(16,185,129,.75)' : 'none';`
 }`
   },
   {
-    id: '8.3', edition: '8.0', theme: 'dark',
+    id: '8.3', edition: '8.0', theme: 'white',
     title: 'Mechanical Keycap Press Matrix',
     subtitle: 'Sculpted obsidian keycaps depress 5.5px with shadow compression and backlit legends.',
     curve: 'cubic-bezier(.32, .72, 0, 1)', duration: '180ms press',
@@ -231,7 +231,7 @@ led.style.boxShadow = on ? '0 0 14px rgba(16,185,129,.75)' : 'none';`
 key.style.color = press > 0.4 ? '#6EC4FF' : '#FAFAF8';`
   },
   {
-    id: '8.4', edition: '8.0', theme: 'white',
+    id: '8.4', edition: '8.0', theme: 'dark',
     title: 'Spring Detent Rotary Encoder',
     subtitle: 'Matte aluminum knob snaps cleanly across 6 mechanical detents with spring overshoot.',
     curve: 'cubic-bezier(.20, 1.22, .34, 1)', duration: '420ms per step',
