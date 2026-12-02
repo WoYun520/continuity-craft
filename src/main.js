@@ -1,13 +1,81 @@
 import './styles/main.css';
-import { EDITIONS, CHAPTERS, PATTERNS, buildFullSkillPrompt, buildSkillMarkdown, CLI_SNIPPETS } from './data/catalog.js';
+import { CHAPTERS, PATTERNS, buildFullSkillPrompt, buildSkillMarkdown, CLI_SNIPPETS } from './data/catalog.js';
 import { INTERACTIVE_HINTS } from './demos/math.js';
 import { DemoScheduler } from './demos/registry.js';
 
+/* 8-Edition Chromatic Identity System (OpenAI-restrained museum pigments) */
+const EDITION_META = {
+  '1.0': {
+    short: 'Spatial',
+    color: '#2563EB',
+    wash: 'rgba(37, 99, 235, 0.085)',
+    glow: 'rgba(37, 99, 235, 0.22)',
+    law: 'FLIP Transform · 0 Layout Shift',
+  },
+  '2.0': {
+    short: 'State',
+    color: '#7C3AED',
+    wash: 'rgba(124, 58, 237, 0.085)',
+    glow: 'rgba(124, 58, 237, 0.22)',
+    law: 'Shared Container · Fluid Morph',
+  },
+  '3.0': {
+    short: 'Tactile',
+    color: '#EA580C',
+    wash: 'rgba(234, 88, 12, 0.085)',
+    glow: 'rgba(234, 88, 12, 0.22)',
+    law: 'Spring RK4 · Rubber-Band Damping',
+  },
+  '4.0': {
+    short: 'Precision',
+    color: '#059669',
+    wash: 'rgba(5, 150, 105, 0.085)',
+    glow: 'rgba(5, 150, 105, 0.2)',
+    law: 'Tabular Numerals · Zero Jitter',
+  },
+  '5.0': {
+    short: 'Optics',
+    color: '#0284C7',
+    wash: 'rgba(2, 132, 199, 0.085)',
+    glow: 'rgba(14, 165, 233, 0.24)',
+    law: 'GLSL ES 3.00 · SDF Refraction',
+  },
+  '6.0': {
+    short: 'Acoustic',
+    color: '#DB2777',
+    wash: 'rgba(219, 39, 119, 0.085)',
+    glow: 'rgba(219, 39, 119, 0.2)',
+    law: 'Harmonic Envelope · Phase Sync',
+  },
+  '7.0': {
+    short: 'Desktop',
+    color: '#D97706',
+    wash: 'rgba(217, 119, 6, 0.09)',
+    glow: 'rgba(217, 119, 6, 0.2)',
+    law: 'Magnetic Inertia · Spatial Focus',
+  },
+  '8.0': {
+    short: 'Hardware',
+    color: '#DC2626',
+    wash: 'rgba(220, 38, 38, 0.085)',
+    glow: 'rgba(220, 38, 38, 0.22)',
+    law: 'Machined Detents · Tactile LEDs',
+  },
+};
+
+const ANCHOR_PICKS = [
+  { id: '5.1', label: 'Liquid Glass' },
+  { id: '5.3', label: 'Elastic Wire' },
+  { id: '2.1', label: 'Dynamic Island' },
+  { id: '1.1', label: 'Shared-Element' },
+  { id: '8.2', label: 'Nothing Matrix' },
+  { id: '8.1', label: 'Dieter Rams' },
+];
+
 const state = {
   activeId: '5.1',
-  lang: 'en',        // 'en' | 'zh'
-  studioMode: 'after', // 'after' | 'before' | 'wipe'
-  wipePct: 46,
+  lang: 'en',          // 'en' | 'zh'
+  studioMode: 'after', // 'after' | 'before' | 'compare'
   slowMo: false,
   skillOpen: false,
   skillTab: 'download',
@@ -17,6 +85,18 @@ const scheduler = new DemoScheduler();
 let studioCleanups = [];
 let galleryCleanups = [];
 let toastTimer = null;
+
+function editionMeta(ed) {
+  return EDITION_META[ed] || EDITION_META['5.0'];
+}
+
+function applyActiveEditionTheme(ed) {
+  const m = editionMeta(ed);
+  const root = document.documentElement;
+  root.style.setProperty('--active-accent', m.color);
+  root.style.setProperty('--active-wash', m.wash);
+  root.style.setProperty('--active-glow', m.glow);
+}
 
 function showToast(msg) {
   const el = document.getElementById('site-toast');
@@ -73,7 +153,7 @@ function renderShell() {
     </header>
 
     <div class="oai-shell" id="top">
-      <!-- Fixed Serene Left Navigation Rail (OpenAI architecture) -->
+      <!-- Fixed Serene Left Navigation Rail with 8-Edition Pigment Dots -->
       <aside class="left-rail" aria-label="Archive navigation">
         <div>
           <a class="rail-brand" href="#top" id="brand-home">
@@ -84,11 +164,17 @@ function renderShell() {
           <nav class="rail-nav-group">
             <div class="rail-section-lbl">Explore</div>
             <a class="rail-link active" href="#studio" data-rail="studio">
-              <span>Live Studio</span>
+              <span class="rail-link-l">
+                <span class="rail-dot" style="--dot:var(--active-accent)"></span>
+                <span>Live Studio</span>
+              </span>
               <span class="rail-num">60fps</span>
             </a>
             <a class="rail-link" href="#chapters" data-rail="all">
-              <span>All Specimens</span>
+              <span class="rail-link-l">
+                <span class="rail-dot" style="--dot:#0D0D0F"></span>
+                <span>All Specimens</span>
+              </span>
               <span class="rail-num">50</span>
             </a>
           </nav>
@@ -96,19 +182,13 @@ function renderShell() {
           <nav class="rail-nav-group">
             <div class="rail-section-lbl">Editions</div>
             ${CHAPTERS.map((ch) => {
-              const shortNames = {
-                '1.0': 'Spatial',
-                '2.0': 'State',
-                '3.0': 'Tactile',
-                '4.0': 'Precision',
-                '5.0': 'Optics',
-                '6.0': 'Acoustic',
-                '7.0': 'Desktop',
-                '8.0': 'Hardware',
-              };
+              const m = editionMeta(ch.id);
               return `
-              <a class="rail-link" href="#chapter-${ch.id}" data-rail-ch="${ch.id}">
-                <span>${shortNames[ch.id] || ch.title.split(' ')[0]}</span>
+              <a class="rail-link" href="#chapter-${ch.id}" data-rail-ch="${ch.id}" style="--dot:${m.color};--dot-wash:${m.wash}">
+                <span class="rail-link-l">
+                  <span class="rail-dot"></span>
+                  <span>${m.short}</span>
+                </span>
                 <span class="rail-num">${ch.id}</span>
               </a>
             `;
@@ -122,22 +202,36 @@ function renderShell() {
         </div>
       </aside>
 
-      <!-- Main Open Porcelain Canvas -->
+      <!-- Main Open Porcelain Canvas with Airy Daylight Chromatic Aura -->
       <main class="oai-canvas">
+        <div class="hero-aurora" aria-hidden="true"></div>
+
         <div class="oai-inner">
           <!-- Calm OpenAI Editorial Opening -->
           <section class="calm-opening">
+            <div class="opening-eyebrow">
+              <span class="eyebrow-spectrum" aria-hidden="true">
+                <i style="background:#2563EB"></i>
+                <i style="background:#7C3AED"></i>
+                <i style="background:#EA580C"></i>
+                <i style="background:#059669"></i>
+                <i style="background:#DC2626"></i>
+              </span>
+              <span>Interactive Motion Reference · Editions 1.0–8.0</span>
+            </div>
+
             <h1 class="opening-headline">
               <span>Motion that feels</span>
               <span class="emotive-point-inline" id="emotive-orb" title="Click for a surprise study"></span>
               <span>inevitable.</span>
             </h1>
+
             <p class="opening-sub">
               Fifty live interface continuity specimens built in native WebGL2, Canvas, SVG, and CSS.
-              Inspect every transition in slow motion, wipe between Default AI and Continuity, and copy production prompts.
+              Compare Default AI against Continuity● side-by-side in synced 60fps, inspect in slow motion, and copy production prompts.
             </p>
             <p class="opening-sub-zh">
-              50 项原生纯代码 60fps 交互连续性标本——无需视频录屏，支持实时滑动对比「普通 AI 硬切」与「Continuity●」，并一键复制中英文 AI Prompt。
+              50 项原生纯代码 60fps 交互连续性标本——零录屏，支持双屏同频对照「普通 AI 硬切」与「Continuity●」，并一键复制中英文 AI Prompt。
             </p>
 
             <div class="search-bar-row">
@@ -151,9 +245,28 @@ function renderShell() {
               />
               <div class="search-results-pop" id="search-results" role="listbox"></div>
             </div>
+
+            <!-- Anchor #2: Curated Chromatic Quick-Jump Study Pills -->
+            <div class="anchor-pills-row" id="anchor-pills" role="group" aria-label="Featured studies">
+              ${ANCHOR_PICKS.map((pick) => {
+                const p = PATTERNS.find((x) => x.id === pick.id);
+                const m = editionMeta(p ? p.edition : '5.0');
+                return `
+                  <button
+                    class="anchor-chip${pick.id === state.activeId ? ' active' : ''}"
+                    data-pick-id="${pick.id}"
+                    style="--chip-accent:${m.color};--chip-wash:${m.wash}"
+                    type="button"
+                  >
+                    <span class="anchor-chip-dot"></span>
+                    <span>${pick.label}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
           </section>
 
-          <!-- Expansive Interactive Specimen Studio -->
+          <!-- Anchor #3: Expansive Interactive Specimen Studio + Zero-Tear Synced Compare -->
           <section class="studio-section" id="studio">
             <div class="studio-viewport-card" id="studio-card">
               <div class="studio-top-bar">
@@ -164,7 +277,7 @@ function renderShell() {
                 <div class="studio-mode-group" role="group" aria-label="Studio playback mode">
                   <button class="mode-pill active" data-studio-mode="after" type="button">Continuity</button>
                   <button class="mode-pill" data-studio-mode="before" type="button">Default AI</button>
-                  <button class="mode-pill" data-studio-mode="wipe" type="button">Wipe</button>
+                  <button class="mode-pill" data-studio-mode="compare" type="button">Compare</button>
                   <button class="mode-pill" id="studio-slowmo" type="button">0.3×</button>
                 </div>
               </div>
@@ -182,7 +295,10 @@ function renderShell() {
             <div class="studio-spec-strip">
               <div class="spec-pane">
                 <div class="spec-pane-hdr">
-                  <span class="spec-pane-lbl" id="spec-title-lbl">AI Prompt · 5.1 WebGL2 Liquid Glass Lens</span>
+                  <span class="spec-pane-lbl">
+                    <span class="spec-lbl-dot"></span>
+                    <span id="spec-title-lbl">AI Prompt · 5.1 WebGL2 Liquid Glass Lens</span>
+                  </span>
                   <button class="oai-btn" id="spec-lang-btn" type="button" style="height:28px;padding:0 10px;font-size:11.5px">EN / 中文</button>
                 </div>
                 <p class="spec-prompt-text" id="spec-prompt"></p>
@@ -194,7 +310,10 @@ function renderShell() {
 
               <div class="spec-pane">
                 <div class="spec-pane-hdr">
-                  <span class="spec-pane-lbl">Core Recipe</span>
+                  <span class="spec-pane-lbl">
+                    <span class="spec-lbl-dot"></span>
+                    <span>Core Recipe</span>
+                  </span>
                   <button class="oai-btn" id="spec-copy-code" type="button" style="height:28px;padding:0 11px;font-size:11.5px">Copy Code</button>
                 </div>
                 <pre class="spec-code-pre" id="spec-code"></pre>
@@ -205,7 +324,37 @@ function renderShell() {
             </div>
           </section>
 
-          <!-- All 8 Serene Editorial Chapters -->
+          <!-- Anchor #4: Calm 3-Pillar Editorial Signature Strip -->
+          <section class="oai-pillars" aria-label="Studio architecture">
+            <div class="pillar-item">
+              <div class="pillar-icon" style="--p-color:#2563EB;--p-wash:rgba(37,99,235,0.09)">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>
+              </div>
+              <div class="pillar-title">50 Live Native Engines</div>
+              <p class="pillar-desc">Real-time WebGL2 shaders, Canvas 2D physics, SVG curves, and FLIP transforms running at 60fps—zero prerecorded videos.</p>
+              <p class="pillar-desc-zh">全部由原生 WebGL2、Canvas、SVG 与 CSS 实时演算，60fps 真交互，拒绝任何录屏视频。</p>
+            </div>
+
+            <div class="pillar-item">
+              <div class="pillar-icon" style="--p-color:#7C3AED;--p-wash:rgba(124,58,237,0.09)">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.75" y="3" width="5.25" height="10" rx="1.6" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="3" width="5.25" height="10" rx="1.6" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.4"/></svg>
+              </div>
+              <div class="pillar-title">Side-by-Side Synced Compare</div>
+              <p class="pillar-desc">Watch Default AI's stepped teleports next to Continuity● spring physics on one locked clock with zero visual tearing.</p>
+              <p class="pillar-desc-zh">同一全局时钟双屏对照「普通 AI 硬切」与「Continuity● 连续物理」，完整构图零割裂。</p>
+            </div>
+
+            <div class="pillar-item">
+              <div class="pillar-icon" style="--p-color:#059669;--p-wash:rgba(5,150,105,0.09)">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5 4.5L2 8l3 3.5M11 4.5L14 8l-3 3.5M9.2 3.2L6.8 12.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="pillar-title">Bilingual Prompts & SKILL.md</div>
+              <p class="pillar-desc">Copy calibrated EN/中文 AI prompts per pattern or install the complete 50-pattern Agent Skill in one click.</p>
+              <p class="pillar-desc-zh">每一项标本皆附可直接粘贴的中英文 AI Prompt，也支持一键下载或 CLI 安装完整 SKILL.md。</p>
+            </div>
+          </section>
+
+          <!-- Anchor #5: All 8 Chromatic Editorial Chapters -->
           <section class="chapters-flow" id="chapters"></section>
 
           <footer class="oai-footer">
@@ -302,12 +451,18 @@ function initSearch() {
     if (!hits.length) {
       pop.innerHTML = `<div style="padding:12px;font-size:13px;color:var(--ink-muted)">No matching studies</div>`;
     } else {
-      pop.innerHTML = hits.map((p) => `
-        <button class="sr-item" data-sr-id="${p.id}" type="button">
-          <span><strong>${p.id}</strong> ${p.title} ${p.titleZh ? `<span style="color:var(--ink-muted);margin-left:6px">${p.titleZh}</span>` : ''}</span>
-          <span class="sr-meta">Edition ${p.edition}</span>
-        </button>
-      `).join('');
+      pop.innerHTML = hits.map((p) => {
+        const m = editionMeta(p.edition);
+        return `
+          <button class="sr-item" data-sr-id="${p.id}" type="button">
+            <span style="display:inline-flex;align-items:center;gap:8px">
+              <span style="width:7px;height:7px;border-radius:999px;background:${m.color};flex-shrink:0"></span>
+              <span><strong>${p.id}</strong> ${p.title} ${p.titleZh ? `<span style="color:var(--ink-muted);margin-left:6px">${p.titleZh}</span>` : ''}</span>
+            </span>
+            <span class="sr-meta">Edition ${p.edition}</span>
+          </button>
+        `;
+      }).join('');
       pop.querySelectorAll('.sr-item').forEach((btn) => {
         btn.addEventListener('click', () => {
           selectStudioStudy(btn.dataset.srId, { scrollToStudio: true });
@@ -325,7 +480,7 @@ function initSearch() {
   });
 }
 
-/* ================= Expansive Studio + Bug-Free Opaque Wipe Curtain ================= */
+/* ================= Expansive Studio + Zero-Tear Side-by-Side Synced Compare ================= */
 function mountStudioStage(pattern) {
   studioCleanups.forEach((fn) => fn());
   studioCleanups = [];
@@ -334,45 +489,41 @@ function mountStudioStage(pattern) {
   const area = document.getElementById('studio-live-area');
   const isDark = pattern.theme === 'dark';
   card.classList.toggle('theme-dark', isDark);
+  area.classList.toggle('is-compare', state.studioMode === 'compare');
   area.innerHTML = '';
 
   document.querySelectorAll('[data-studio-mode]').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.studioMode === state.studioMode);
   });
 
-  if (state.studioMode === 'wipe') {
-    const wrap = document.createElement('div');
-    wrap.className = `curtain-wrap ${isDark ? 'theme-dark' : 'theme-white'}`;
-    wrap.style.setProperty('--wipe', `${state.wipePct}%`);
-    wrap.innerHTML = `
-      <div class="curtain-layer after"></div>
-      <div class="curtain-layer before"></div>
-      <span class="curtain-chip left">BEFORE · Default AI</span>
-      <span class="curtain-chip right">AFTER · Continuity●</span>
-      <div class="curtain-line"><div class="curtain-handle">‹›</div></div>
+  if (state.studioMode === 'compare') {
+    const themeCls = isDark ? 'theme-dark' : 'theme-white';
+    const deck = document.createElement('div');
+    deck.className = 'compare-deck';
+    deck.innerHTML = `
+      <div class="compare-pane before">
+        <div class="compare-pane-hdr">
+          <span class="compare-pane-lbl"><span class="compare-dot"></span>BEFORE · Default AI</span>
+          <span class="compare-tag">Stepped / Flat</span>
+        </div>
+        <div class="compare-stage ${themeCls}" data-compare-slot="before"></div>
+      </div>
+
+      <div class="compare-vs-pill" aria-hidden="true">VS</div>
+
+      <div class="compare-pane after">
+        <div class="compare-pane-hdr">
+          <span class="compare-pane-lbl"><span class="compare-dot"></span>AFTER · Continuity●</span>
+          <span class="compare-tag">Synced 60fps</span>
+        </div>
+        <div class="compare-stage ${themeCls}" data-compare-slot="after"></div>
+      </div>
     `;
-    area.appendChild(wrap);
+    area.appendChild(deck);
 
-    let dragging = false;
-    const setWipe = (clientX) => {
-      const r = wrap.getBoundingClientRect();
-      if (r.width <= 0) return;
-      state.wipePct = Math.max(8, Math.min(92, ((clientX - r.left) / r.width) * 100));
-      wrap.style.setProperty('--wipe', `${state.wipePct.toFixed(2)}%`);
-    };
-    wrap.addEventListener('pointerdown', (e) => {
-      dragging = true;
-      wrap.setPointerCapture(e.pointerId);
-      setWipe(e.clientX);
-    });
-    wrap.addEventListener('pointermove', (e) => {
-      if (dragging) setWipe(e.clientX);
-    });
-    wrap.addEventListener('pointerup', () => { dragging = false; });
-    wrap.addEventListener('pointercancel', () => { dragging = false; });
-
-    studioCleanups.push(scheduler.mount(pattern.id, wrap.querySelector('.after'), { alwaysActive: true, mode: 'after', lockedMode: true }));
-    studioCleanups.push(scheduler.mount(pattern.id, wrap.querySelector('.before'), { alwaysActive: true, mode: 'before', lockedMode: true }));
+    // Mount both full unobstructed 16:10 frames on the exact same shared DemoScheduler virtualT clock
+    studioCleanups.push(scheduler.mount(pattern.id, deck.querySelector('[data-compare-slot="before"]'), { alwaysActive: true, mode: 'before', lockedMode: true }));
+    studioCleanups.push(scheduler.mount(pattern.id, deck.querySelector('[data-compare-slot="after"]'), { alwaysActive: true, mode: 'after', lockedMode: true }));
   } else {
     studioCleanups.push(scheduler.mount(pattern.id, area, { alwaysActive: true, mode: state.studioMode, lockedMode: true }));
   }
@@ -382,6 +533,8 @@ function selectStudioStudy(id, { scrollToStudio = false } = {}) {
   const pattern = PATTERNS.find((p) => p.id === id);
   if (!pattern) return;
   state.activeId = id;
+
+  applyActiveEditionTheme(pattern.edition);
 
   const ch = CHAPTERS.find((c) => c.id === pattern.edition);
   document.getElementById('studio-badge-txt').textContent = `${pattern.id} · ${ch ? ch.title : pattern.edition}`;
@@ -394,11 +547,14 @@ function selectStudioStudy(id, { scrollToStudio = false } = {}) {
   document.getElementById('spec-meta').innerHTML = `
     <span>${pattern.curve}</span>
     <span>${pattern.duration}</span>
-    ${INTERACTIVE_HINTS[pattern.id] ? `<span style="color:var(--point)">● ${INTERACTIVE_HINTS[pattern.id]}</span>` : ''}
+    ${INTERACTIVE_HINTS[pattern.id] ? `<span style="color:var(--active-accent);font-weight:500">● ${INTERACTIVE_HINTS[pattern.id]}</span>` : ''}
   `;
 
   document.querySelectorAll('.oai-card').forEach((card) => {
     card.classList.toggle('active', card.dataset.studyId === id);
+  });
+  document.querySelectorAll('.anchor-chip[data-pick-id]').forEach((chip) => {
+    chip.classList.toggle('active', chip.dataset.pickId === id);
   });
 
   mountStudioStage(pattern);
@@ -408,7 +564,7 @@ function selectStudioStudy(id, { scrollToStudio = false } = {}) {
   }
 }
 
-/* ================= 8 OpenAI Editorial Chapters ================= */
+/* ================= 8 Chromatic Editorial Chapters ================= */
 function renderChapters() {
   galleryCleanups.forEach((fn) => fn());
   galleryCleanups = [];
@@ -419,18 +575,29 @@ function renderChapters() {
 
   CHAPTERS.forEach((ch) => {
     const items = PATTERNS.filter((p) => p.edition === ch.id);
+    const m = editionMeta(ch.id);
+
     const sec = document.createElement('section');
     sec.className = 'oai-chapter';
     sec.id = `chapter-${ch.id}`;
+    sec.style.setProperty('--ch-accent', m.color);
+    sec.style.setProperty('--ch-wash', m.wash);
+    sec.style.setProperty('--ch-glow', m.glow);
 
     sec.innerHTML = `
       <div class="oai-chapter-hdr">
-        <div class="oai-chapter-title-row">
-          <span class="oai-chapter-num">${ch.num}</span>
-          <h2 class="oai-chapter-title">${ch.title}</h2>
-          <span class="oai-chapter-zh">${ch.titleZh}</span>
+        <div class="oai-chapter-left">
+          <div class="oai-chapter-title-row">
+            <span class="oai-chapter-num">${ch.num}</span>
+            <h2 class="oai-chapter-title">${ch.title}</h2>
+            <span class="oai-chapter-zh">${ch.titleZh}</span>
+          </div>
+          <p class="oai-chapter-thesis" data-chapter="${ch.id}">${state.lang === 'zh' ? ch.thesisZh : ch.thesis}</p>
         </div>
-        <p class="oai-chapter-thesis" data-chapter="${ch.id}">${state.lang === 'zh' ? ch.thesisZh : ch.thesis}</p>
+        <div class="oai-chapter-law">
+          <span class="oai-chapter-law-dot"></span>
+          <span>${m.law}</span>
+        </div>
       </div>
     `;
 
@@ -449,10 +616,13 @@ function renderChapters() {
       const meta = document.createElement('div');
       meta.className = 'oai-card-meta';
       meta.innerHTML = `
-        <div class="oai-card-title-row">
-          <span class="oai-card-id">${p.id}</span>
-          <h3 class="oai-card-title">${p.title}</h3>
-          <span class="oai-card-zh">${p.titleZh}</span>
+        <div class="oai-card-left">
+          <div class="oai-card-title-row">
+            <span class="oai-card-id">${p.id}</span>
+            <h3 class="oai-card-title">${p.title}</h3>
+            <span class="oai-card-zh">${p.titleZh}</span>
+          </div>
+          <div class="oai-card-whisper">${p.curve} · ${p.duration}</div>
         </div>
         <span class="oai-card-cue">Inspect ↑</span>
       `;
@@ -593,6 +763,13 @@ function bindEvents() {
     btn.addEventListener('click', () => { state.lang = btn.dataset.lang; syncLangUI(); });
   });
 
+  // Curated chromatic quick-jump anchor pills
+  document.querySelectorAll('.anchor-chip[data-pick-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectStudioStudy(btn.dataset.pickId);
+    });
+  });
+
   // Studio playback controls
   document.querySelectorAll('[data-studio-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -639,14 +816,21 @@ function bindEvents() {
   }, { passive: true });
 
   window.addEventListener('keydown', (e) => {
-    if (state.skillOpen && e.key === 'Escape') { closeSkillModal(); return; }
+    if (e.key === 'Escape') closeSkillModal();
+    if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') stepStudy(1);
+    if (e.key === 'ArrowLeft') stepStudy(-1);
   });
 }
 
-renderShell();
-initEmotiveOrb();
-initSearch();
-renderChapters();
-bindEvents();
-syncLangUI();
-selectStudioStudy(state.activeId, { scrollToStudio: false });
+function boot() {
+  renderShell();
+  renderChapters();
+  initEmotiveOrb();
+  initSearch();
+  bindEvents();
+  selectStudioStudy(state.activeId);
+  syncLangUI();
+}
+
+boot();
