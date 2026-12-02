@@ -11,10 +11,11 @@ export const DEMO_MAP = {
   ...DEMOS_7_8,
 };
 
+export const LOOP_DURATION = 6.0;
+
 // Simulates naive Default AI transitions: abrupt stepped teleportation, zero spring, zero continuity
-function quantizeBeforeTime(T) {
-  const cycle = T % 6.0;
-  // Snap cleanly between resting state (0.05s) and open/peak state (2.35s) with zero interpolation
+export function quantizeBeforeTime(T) {
+  const cycle = ((T % LOOP_DURATION) + LOOP_DURATION) % LOOP_DURATION;
   return cycle < 2.2 ? 0.05 : (cycle < 4.4 ? 2.35 : 0.05);
 }
 
@@ -23,7 +24,8 @@ const CONTINUOUS_BEFORE_IDS = new Set(['5.1', '5.2', '3.6', '3.2']);
 
 export class DemoScheduler {
   constructor() {
-    this.entries = new Map(); // container -> { id, tick, destroy, visible, alwaysActive, mode }
+    this.entries = new Map();
+    this.listeners = new Set();
     this.slowMo = false;
     this.paused = false;
     this.virtualT = 0;
@@ -46,6 +48,38 @@ export class DemoScheduler {
     );
 
     this.start();
+  }
+
+  onFrame(fn) {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+
+  getVirtualT() {
+    return this.virtualT;
+  }
+
+  getLoopTime() {
+    return ((this.virtualT % LOOP_DURATION) + LOOP_DURATION) % LOOP_DURATION;
+  }
+
+  setLoopTime(seconds) {
+    const clamped = Math.max(0, Math.min(LOOP_DURATION - 0.001, seconds));
+    const baseLoops = Math.floor(this.virtualT / LOOP_DURATION) * LOOP_DURATION;
+    this.virtualT = Math.max(0, baseLoops) + clamped;
+    this.flushFrame();
+  }
+
+  flushFrame() {
+    for (const item of this.entries.values()) {
+      if (item.alwaysActive || item.visible) {
+        this.tickEntry(item);
+      }
+    }
+    const loopT = this.getLoopTime();
+    for (const fn of this.listeners) {
+      try { fn(loopT, this.virtualT); } catch {}
+    }
   }
 
   tickEntry(item) {
@@ -125,11 +159,7 @@ export class DemoScheduler {
       if (!this.paused) {
         this.virtualT += dt * (this.slowMo ? 0.3 : 1.0);
       }
-      for (const item of this.entries.values()) {
-        if (item.alwaysActive || item.visible) {
-          this.tickEntry(item);
-        }
-      }
+      this.flushFrame();
       this.rafId = requestAnimationFrame(loop);
     };
     this.rafId = requestAnimationFrame(loop);
