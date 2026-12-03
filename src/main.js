@@ -124,7 +124,7 @@ const WALL_ISLAND_FILTERS = [
 ];
 
 const state = {
-  activeId: '5.1',
+  activeId: '5.3',
   lang: 'en',          // 'en' | 'zh'
   studioMode: 'after', // 'after' | 'before' | 'compare'
   filterKey: 'all',
@@ -156,10 +156,11 @@ function editionMeta(ed) {
 
 function applyActiveEditionTheme(ed) {
   const root = document.documentElement;
-  // Single disciplined physical signal accent (Braun / Leica International Vermilion)
-  root.style.setProperty('--active-accent', '#D9481F');
-  root.style.setProperty('--active-wash', 'rgba(217, 72, 31, 0.08)');
-  root.style.setProperty('--active-glow', 'rgba(217, 72, 31, 0.22)');
+  // Framer Optical Cobalt — concentrated sapphire luminance on pure #000000 void
+  root.style.setProperty('--active-accent', '#2E6BFF');
+  root.style.setProperty('--active-accent-hi', '#7DB3FF');
+  root.style.setProperty('--active-wash', 'rgba(46, 107, 255, 0.14)');
+  root.style.setProperty('--active-glow', 'rgba(46, 107, 255, 0.44)');
 }
 
 function hydrateFromURL() {
@@ -393,9 +394,9 @@ function renderShell() {
         </div>
       </aside>
 
-      <!-- Main Flat Studio Ground + 12-Column Hairline Grid -->
+      <!-- Main Pitch-Black Framer Optical Theater Canvas -->
       <main class="oai-canvas">
-        <div class="oai-inner studio-grid">
+        <div class="oai-inner">
           <!-- Swiss Monograph Editorial Opening -->
           <section class="calm-opening">
             <div class="opening-spec-strip">
@@ -450,10 +451,12 @@ function renderShell() {
             </div>
           </section>
 
-          <!-- Expansive Interactive Specimen Studio + Docked Frame Scrubber Transport -->
+          <!-- Framer Pitch-Black Optical Theater + Localized Cobalt Rim Frame -->
           <section class="studio-section" id="studio">
             <div class="studio-viewport-card" id="studio-card">
               <div class="studio-stage-shell">
+                <div class="studio-theater-glow" aria-hidden="true"></div>
+
                 <div class="studio-top-bar">
                   <div class="studio-top-left">
                     <button class="studio-back-matrix" id="studio-back-matrix" type="button" title="Return to 6×6 Luminous Matrix">
@@ -462,7 +465,7 @@ function renderShell() {
                     </button>
                     <div class="studio-badge">
                       <span class="blue-dot"></span>
-                      <span id="studio-badge-txt">5.1 · Real-Time Optics</span>
+                      <span id="studio-badge-txt">5.3 · Real-Time Optics</span>
                     </div>
                   </div>
                   <div class="studio-mode-group" id="studio-mode-group" role="group" aria-label="Studio playback mode">
@@ -473,7 +476,9 @@ function renderShell() {
                   </div>
                 </div>
 
-                <div class="studio-live-area" id="studio-live-area"></div>
+                <div class="studio-optical-frame">
+                  <div class="studio-live-area" id="studio-live-area"></div>
+                </div>
               </div>
 
               <!-- Docked Precision Transport Bar (Play/Pause + Synced Timeline Scrubber + Share Link) -->
@@ -534,18 +539,18 @@ function renderShell() {
                 <div class="oscilloscope-box" aria-label="Live motion curve telemetry">
                   <div class="osc-top">
                     <span class="osc-legend">
-                      <span><i style="display:inline-block;width:8px;height:2px;background:var(--active-accent);border-radius:2px"></i>Continuity●</span>
-                      <span><i style="display:inline-block;width:8px;height:1.5px;border-top:1.5px dashed rgba(13,13,15,0.34)"></i>Default AI</span>
+                      <span><i style="display:inline-block;width:8px;height:2px;background:var(--active-accent-hi);border-radius:2px"></i>Continuity●</span>
+                      <span><i style="display:inline-block;width:8px;height:1.5px;border-top:1.5px dashed rgba(255,255,255,0.34)"></i>Default AI</span>
                     </span>
                     <span id="osc-readout">t=0.00s · y=0.00</span>
                   </div>
                   <svg class="osc-svg" viewBox="0 0 320 48" preserveAspectRatio="none">
-                    <line x1="0" y1="24" x2="320" y2="24" stroke="rgba(13,13,15,0.06)" stroke-width="1"/>
-                    <line id="osc-playhead" x1="0" y1="2" x2="0" y2="46" stroke="rgba(13,13,15,0.12)" stroke-width="1" stroke-dasharray="2 2"/>
-                    <path id="osc-def-path" d="" fill="none" stroke="rgba(13,13,15,0.28)" stroke-width="1.35" stroke-dasharray="3 3"/>
-                    <path id="osc-cont-path" d="" fill="none" stroke="var(--active-accent)" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="0" y1="24" x2="320" y2="24" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+                    <line id="osc-playhead" x1="0" y1="2" x2="0" y2="46" stroke="rgba(255,255,255,0.18)" stroke-width="1" stroke-dasharray="2 2"/>
+                    <path id="osc-def-path" d="" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="1.35" stroke-dasharray="3 3"/>
+                    <path id="osc-cont-path" d="" fill="none" stroke="var(--active-accent-hi)" stroke-width="2" stroke-linecap="round"/>
                     <circle id="osc-bead-halo" cx="0" cy="24" r="6" fill="var(--active-glow)"/>
-                    <circle id="osc-bead" cx="0" cy="24" r="3" fill="var(--active-accent)" stroke="#FFFFFF" stroke-width="1.5"/>
+                    <circle id="osc-bead" cx="0" cy="24" r="3" fill="#FFFFFF" stroke="var(--active-accent)" stroke-width="1.5"/>
                   </svg>
                 </div>
 

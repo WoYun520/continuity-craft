@@ -10,10 +10,10 @@
  */
 
 const SPECTRUM = [
-  [218, 228, 242], // Optical Platinum Silver
-  [146, 190, 242], // Subtle Zeiss Ice Sapphire
-  [192, 200, 214], // Cool Titanium Mist
-  [242, 214, 178], // Rare Warm Tungsten Filament
+  [234, 242, 255], // Optical Pure White-Silver
+  [128, 184, 255], // Framer Sapphire Rim
+  [54, 118, 255],  // Electric Optical Cobalt
+  [184, 206, 238], // Cool Platinum Mist
 ];
 
 function lerp(a, b, t) {
@@ -103,8 +103,8 @@ export function mountWallParticles(canvas, hostEl) {
     midSprites.push(createGlowSprite(r, g, b, 56, 'spark'));
     bokehSprites.push(createGlowSprite(r, g, b, 128, 'bokeh'));
   }
-  const whiteCore = createGlowSprite(226, 234, 245, 40, 'spark');
-  const beamSprite = createGlowSprite(186, 206, 236, 256, 'beam');
+  const whiteCore = createGlowSprite(232, 240, 255, 40, 'spark');
+  const beamSprite = createGlowSprite(76, 138, 255, 256, 'beam');
 
   let width = 1440;
   let height = 900;
