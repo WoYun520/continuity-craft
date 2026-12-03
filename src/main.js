@@ -5,6 +5,12 @@ import { DemoScheduler, LOOP_DURATION, quantizeBeforeTime } from './demos/regist
 import { foley } from './audio/foley.js';
 import { mountLivePlayground } from './playground/live-playground.js';
 import { mountWallParticles } from './wall/prism-particles.js';
+import {
+  attachSharedPill,
+  runFlipGridReflow,
+  flyTileToStudio,
+  setModalAnchorFromEvent,
+} from './motion/site-continuity.js';
 
 /* 8-Edition Chromatic Identity System (OpenAI-restrained museum pigments) */
 const EDITION_META = {
@@ -109,11 +115,22 @@ const SCENARIO_FILTERS = [
   { key: 'mobile', label: 'Mobile & iOS', labelZh: '移动端 / iOS 包', ids: ['1.2', '1.3', '2.1', '2.2', '3.2', '3.3', '8.1'] },
 ];
 
+const WALL_ISLAND_FILTERS = [
+  { key: 'all', label: 'All 36', labelZh: '全部 36', ids: null },
+  { key: 'agent', label: 'AI Agent', labelZh: 'AI 智能体', ids: ['9.1', '9.2', '9.3', '9.4', '9.5', '9.6', '5.3', '2.1'] },
+  { key: 'optics', label: 'Optics', labelZh: '液态光学', ids: ['5.1', '9.1', '5.3', '3.4', '1.1', '6.1'] },
+  { key: 'tactile', label: 'Tactile', labelZh: '物理触感', ids: ['3.3', '3.4', '1.4', '1.7', '2.4', '3.1', '3.2', '3.5', '3.6', '1.2', '1.3', '1.6'] },
+  { key: 'hardware', label: 'Hardware', labelZh: '工业硬件', ids: ['8.1', '8.2', '8.3', '8.4', '2.4', '1.5', '6.4', '7.1'] },
+];
+
 const state = {
   activeId: '5.1',
   lang: 'en',          // 'en' | 'zh'
   studioMode: 'after', // 'after' | 'before' | 'compare'
   filterKey: 'all',
+  wallCategory: 'all',
+  wallQuery: '',
+  wallSearching: false,
   slowMo: false,
   paused: false,
   soundOn: false,
@@ -127,9 +144,11 @@ let galleryCleanups = [];
 let wallCleanups = [];
 let wallAuroraTimer = null;
 let wallParticlesCtrl = null;
+let wallCloseTimer = null;
 let playgroundCtrl = null;
 let toastTimer = null;
 let searchHighlightIdx = -1;
+const sharedPills = {};
 
 function editionMeta(ed) {
   return EDITION_META[ed] || EDITION_META['5.0'];
@@ -314,7 +333,7 @@ function renderShell() {
             <span>Continuity</span>
           </a>
 
-          <nav class="rail-nav-group">
+          <nav class="rail-nav-group" id="rail-group-explore">
             <div class="rail-section-lbl" id="lbl-explore">Explore</div>
             <a class="rail-link active" href="#studio" data-rail="studio">
               <span class="rail-link-l">
@@ -346,7 +365,7 @@ function renderShell() {
             </a>
           </nav>
 
-          <nav class="rail-nav-group">
+          <nav class="rail-nav-group" id="rail-group-editions">
             <div class="rail-section-lbl" id="lbl-editions">Editions</div>
             ${CHAPTERS.map((ch) => {
               const m = editionMeta(ch.id);
@@ -458,15 +477,21 @@ function renderShell() {
             <div class="studio-viewport-card" id="studio-card">
               <div class="studio-stage-shell">
                 <div class="studio-top-bar">
-                  <div class="studio-badge">
-                    <span class="blue-dot"></span>
-                    <span id="studio-badge-txt">5.1 · Real-Time Optics</span>
+                  <div class="studio-top-left">
+                    <button class="studio-back-matrix" id="studio-back-matrix" type="button" title="Return to 6×6 Luminous Matrix">
+                      <span>←</span>
+                      <span id="studio-back-matrix-txt">6×6 Matrix</span>
+                    </button>
+                    <div class="studio-badge">
+                      <span class="blue-dot"></span>
+                      <span id="studio-badge-txt">5.1 · Real-Time Optics</span>
+                    </div>
                   </div>
-                  <div class="studio-mode-group" role="group" aria-label="Studio playback mode">
+                  <div class="studio-mode-group" id="studio-mode-group" role="group" aria-label="Studio playback mode">
                     <button class="mode-pill active" data-studio-mode="after" type="button">Continuity</button>
                     <button class="mode-pill" data-studio-mode="before" type="button">Default AI</button>
                     <button class="mode-pill" data-studio-mode="compare" type="button">Compare</button>
-                    <button class="mode-pill" id="studio-slowmo" type="button">0.3×</button>
+                    <button class="mode-pill mode-pill-slow" id="studio-slowmo" type="button">0.3×</button>
                   </div>
                 </div>
 
@@ -625,12 +650,12 @@ function renderShell() {
           <button class="modal-close" id="skill-close" type="button" aria-label="Close">✕</button>
         </div>
         <div class="modal-tabs">
-          <div class="tab-pill-group">
+          <div class="tab-pill-group" id="skill-tab-group">
             <button class="tab-btn skill-tab active" data-skill-tab="download" type="button">SKILL.md</button>
             <button class="tab-btn skill-tab" data-skill-tab="cli" type="button">CLI Setup</button>
             <button class="tab-btn skill-tab" data-skill-tab="raw" type="button">Raw Prompt</button>
           </div>
-          <div class="tab-pill-group">
+          <div class="tab-pill-group" id="skill-lang-group">
             <button class="tab-btn lang-tab active" data-lang="en" type="button">EN</button>
             <button class="tab-btn lang-tab" data-lang="zh" type="button">中文</button>
           </div>
@@ -663,6 +688,37 @@ function renderShell() {
       </div>
       <div class="wall-scroll">
         <div class="wall-grid" id="wall-grid"></div>
+      </div>
+
+      <!-- 2.1 Adaptive Dynamic Island Floating Command Dock (Category FLIP Filter + Fluid ⌘K Search) -->
+      <div class="wall-island-wrap">
+        <div class="wall-island" id="wall-island" role="region" aria-label="Matrix filter and search">
+          <div class="wall-island-tabs" id="wall-island-tabs" role="tablist">
+            ${WALL_ISLAND_FILTERS.map((f) => `
+              <button class="wall-island-tab${f.key === 'all' ? ' active' : ''}" data-wall-cat="${f.key}" type="button">
+                <span data-wall-cat-lbl="${f.key}">${f.label}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="wall-island-search-bar" id="wall-island-search-bar">
+            <span class="wall-search-icon" aria-hidden="true">⌕</span>
+            <input
+              class="wall-search-input"
+              id="wall-search-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Search 36 specimens (e.g. liquid glass, Diff, Nothing, orb)..."
+            />
+            <span class="wall-search-count" id="wall-search-count">36 / 36</span>
+            <button class="wall-search-close" id="wall-search-close" type="button" aria-label="Close search">✕</button>
+          </div>
+
+          <button class="wall-island-search-trigger" id="wall-search-trigger" type="button" title="Search Matrix (⌘K)">
+            <span>⌕</span>
+            <kbd>⌘K</kbd>
+          </button>
+        </div>
       </div>
     </div>
 
@@ -1089,9 +1145,21 @@ function syncLangUI() {
   document.getElementById('nav-wall-txt').textContent = isZh ? '6×6 标本矩阵' : '6×6 Matrix';
   document.getElementById('nav-all-txt').textContent = isZh ? '全部标本' : 'All Specimens';
   document.getElementById('wall-title-txt').textContent = isZh ? 'Continuity● · 6×6 标本矩阵' : 'Continuity● · 6×6 Specimen Matrix';
-  document.getElementById('wall-sub-txt').textContent = isZh ? '36 / 56 实时 60fps · 移动鼠标触发粒子光波 · 点击任意格子进入工坊' : '36 / 56 live 60fps · Move pointer for ripples · Click any tile to inspect';
+  document.getElementById('wall-sub-txt').textContent = isZh ? '36 / 56 实时 60fps · 移动鼠标触发粒子光波 · 点击任意格子 FLIP 飞入工坊' : '36 / 56 live 60fps · Move pointer for ripples · Click any tile to FLIP into Studio';
   document.getElementById('wall-skill-btn').textContent = isZh ? '安装 Skill' : 'Install Skill';
   document.getElementById('wall-close-btn').textContent = isZh ? '进入实验室 ↓' : 'Enter Studio ↓';
+  const backBtnTxt = document.getElementById('studio-back-matrix-txt');
+  if (backBtnTxt) backBtnTxt.textContent = isZh ? '6×6 矩阵' : '6×6 Matrix';
+  const wallInp = document.getElementById('wall-search-input');
+  if (wallInp) {
+    wallInp.placeholder = isZh
+      ? '搜索 36 组标本（如 液态玻璃 / Diff / 思维链 / Nothing / 弹簧）…'
+      : 'Search 36 specimens (e.g. liquid glass, Diff, Nothing, orb)...';
+  }
+  WALL_ISLAND_FILTERS.forEach((f) => {
+    const el = document.querySelector(`[data-wall-cat-lbl="${f.key}"]`);
+    if (el) el.textContent = isZh ? f.labelZh : f.label;
+  });
   // Live-update tile labels if Matrix is currently open
   document.querySelectorAll('.wall-tile[data-wall-id]').forEach((tile) => {
     const p = PATTERNS.find((x) => x.id === tile.dataset.wallId);
@@ -1158,16 +1226,60 @@ function syncLangUI() {
   }
   if (playgroundCtrl) playgroundCtrl.syncLang();
   if (state.skillOpen) renderSkillModalBody();
+  requestAnimationFrame(() => refreshAllSharedPills({ immediate: true }));
 }
 
-function openSkillModal() {
+function initSharedPills() {
+  sharedPills.studioMode = attachSharedPill(document.getElementById('studio-mode-group'), {
+    itemSelector: '.mode-pill[data-studio-mode]',
+    pillClass: 'shared-spring-pill',
+  });
+  sharedPills.filterPack = attachSharedPill(document.querySelector('.filter-pills'), {
+    itemSelector: '.filter-pill[data-filter-key]',
+    pillClass: 'shared-spring-pill',
+  });
+  sharedPills.skillTab = attachSharedPill(document.getElementById('skill-tab-group'), {
+    itemSelector: '.skill-tab',
+    pillClass: 'shared-spring-pill',
+  });
+  sharedPills.skillLang = attachSharedPill(document.getElementById('skill-lang-group'), {
+    itemSelector: '.lang-tab',
+    pillClass: 'shared-spring-pill',
+  });
+  sharedPills.islandCat = attachSharedPill(document.getElementById('wall-island-tabs'), {
+    itemSelector: '.wall-island-tab',
+    pillClass: 'shared-spring-pill',
+  });
+  sharedPills.railExplore = attachSharedPill(document.getElementById('rail-group-explore'), {
+    itemSelector: '.rail-link',
+    axis: 'y',
+    pillClass: 'shared-spring-pill',
+  });
+  sharedPills.railEditions = attachSharedPill(document.getElementById('rail-group-editions'), {
+    itemSelector: '.rail-link',
+    axis: 'y',
+    pillClass: 'shared-spring-pill',
+  });
+}
+
+function refreshAllSharedPills(opts = {}) {
+  Object.values(sharedPills).forEach((ctrl) => ctrl?.update?.(opts));
+}
+
+function openSkillModal(triggerEl = null) {
   foley.playTick(1460);
   state.skillOpen = true;
   renderSkillModalBody();
   const bd = document.getElementById('skill-backdrop');
+  const shell = bd?.querySelector('.skill-shell');
+  setModalAnchorFromEvent(shell, triggerEl);
   bd.classList.add('open');
   bd.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => {
+    sharedPills.skillTab?.update({ immediate: true });
+    sharedPills.skillLang?.update({ immediate: true });
+  });
 }
 
 function closeSkillModal() {
@@ -1176,7 +1288,8 @@ function closeSkillModal() {
   const bd = document.getElementById('skill-backdrop');
   bd.classList.remove('open');
   bd.setAttribute('aria-hidden', 'true');
-  document.body.style.overflow = '';
+  const wallOpen = document.getElementById('wall-overlay')?.classList.contains('open');
+  if (!wallOpen) document.body.style.overflow = '';
 }
 
 /* ================= 6×6 Specimen Matrix — Pure #000000 + Luminous Particle Field ================= */
@@ -1189,8 +1302,60 @@ const WALL_36_IDS = [
   '4.1', '4.2', '6.1', '6.4', '7.1', '8.4',
 ];
 
+function applyWallFilter({ animateFlip = true } = {}) {
+  const grid = document.getElementById('wall-grid');
+  if (!grid) return;
+  const filterDef = WALL_ISLAND_FILTERS.find((f) => f.key === state.wallCategory) || WALL_ISLAND_FILTERS[0];
+  const allowedIds = filterDef.ids ? new Set(filterDef.ids) : null;
+  const q = state.wallQuery.trim().toLowerCase();
+
+  let matched = 0;
+  const mutate = () => {
+    grid.querySelectorAll('.wall-tile').forEach((tile) => {
+      const id = tile.dataset.wallId;
+      const p = PATTERNS.find((x) => x.id === id);
+      let ok = !allowedIds || allowedIds.has(id);
+      if (ok && q && p) {
+        const hay = `${p.id} ${p.title} ${p.titleZh || ''} ${p.edition} ${p.promptEn || ''} ${p.promptZh || ''}`.toLowerCase();
+        ok = hay.includes(q);
+      }
+      tile.classList.toggle('is-filtered-out', !ok);
+      if (ok) matched++;
+    });
+  };
+
+  if (animateFlip) runFlipGridReflow(grid, mutate);
+  else mutate();
+
+  const countEl = document.getElementById('wall-search-count');
+  if (countEl) countEl.textContent = `${matched} / ${WALL_36_IDS.length}`;
+
+  if (wallParticlesCtrl) {
+    wallParticlesCtrl.pulseAt(window.innerWidth * 0.5, window.innerHeight - 64, Math.random());
+  }
+}
+
+function setWallSearchMode(active) {
+  const island = document.getElementById('wall-island');
+  const inp = document.getElementById('wall-search-input');
+  if (!island) return;
+  state.wallSearching = Boolean(active);
+  island.classList.toggle('is-searching', state.wallSearching);
+  if (state.wallSearching) {
+    if (inp) setTimeout(() => { inp.focus(); inp.select(); }, 90);
+  } else {
+    if (state.wallQuery) {
+      state.wallQuery = '';
+      if (inp) inp.value = '';
+      applyWallFilter({ animateFlip: true });
+    }
+    requestAnimationFrame(() => sharedPills.islandCat?.update({ immediate: true }));
+  }
+}
+
 function openExhibitionWall({ silent = false, instant = false } = {}) {
   if (!silent) foley.playChime();
+  clearTimeout(wallCloseTimer);
   const overlay = document.getElementById('wall-overlay');
   const grid = document.getElementById('wall-grid');
   const canvas = document.getElementById('wall-particles');
@@ -1230,8 +1395,14 @@ function openExhibitionWall({ silent = false, instant = false } = {}) {
     tile.appendChild(stage);
     tile.appendChild(foot);
     tile.addEventListener('click', () => {
-      closeExhibitionWall();
-      selectStudioStudy(p.id, { scrollToStudio: true });
+      foley.playTick(1460);
+      flyTileToStudio({
+        tileEl: tile,
+        pattern: p,
+        isZh: state.lang === 'zh',
+        onMountTarget: () => selectStudioStudy(p.id, { scrollToStudio: false, animateSettle: false }),
+        onDismissOverlay: () => closeExhibitionWall({ depthRecede: true }),
+      });
     });
 
     frag.appendChild(tile);
@@ -1240,6 +1411,7 @@ function openExhibitionWall({ silent = false, instant = false } = {}) {
   });
 
   grid.appendChild(frag);
+  overlay.classList.remove('depth-receding');
   overlay.classList.toggle('instant-open', instant);
   overlay.classList.add('open');
   overlay.setAttribute('aria-hidden', 'false');
@@ -1247,23 +1419,26 @@ function openExhibitionWall({ silent = false, instant = false } = {}) {
 
   // Boot the 60fps pure-black luminous particle field
   wallParticlesCtrl = mountWallParticles(canvas, overlay);
+  applyWallFilter({ animateFlip: false });
+  requestAnimationFrame(() => sharedPills.islandCat?.update({ immediate: true }));
 
-  // Sweep prismatic rim spotlight across 3 live tiles and emit a matching luminous ripple
+  // Sweep prismatic rim spotlight across 3 visible live tiles and emit a matching luminous ripple
   let cursor = 0;
   const sweep = () => {
+    const visible = tiles.filter((t) => !t.classList.contains('is-filtered-out'));
     tiles.forEach((t) => t.classList.remove('aurora-lit'));
-    if (tiles.length) {
-      const lead = tiles[cursor % tiles.length];
+    if (visible.length) {
+      const lead = visible[cursor % visible.length];
       lead.classList.add('aurora-lit');
-      tiles[(cursor + 7) % tiles.length].classList.add('aurora-lit');
-      tiles[(cursor + 19) % tiles.length].classList.add('aurora-lit');
+      if (visible.length > 7) visible[(cursor + 7) % visible.length].classList.add('aurora-lit');
+      if (visible.length > 19) visible[(cursor + 19) % visible.length].classList.add('aurora-lit');
       if (wallParticlesCtrl) {
         const r = lead.getBoundingClientRect();
         if (r.width > 0 && r.top >= -40 && r.bottom <= window.innerHeight + 40) {
           wallParticlesCtrl.pulseAt(r.left + r.width * 0.5, r.top + r.height * 0.5, (cursor * 0.13) % 1);
         }
       }
-      cursor = (cursor + 1) % tiles.length;
+      cursor = (cursor + 1) % visible.length;
     }
   };
   sweep();
@@ -1271,22 +1446,33 @@ function openExhibitionWall({ silent = false, instant = false } = {}) {
   wallAuroraTimer = setInterval(sweep, 1600);
 }
 
-function closeExhibitionWall() {
+function closeExhibitionWall({ depthRecede = false } = {}) {
   const overlay = document.getElementById('wall-overlay');
   if (!overlay || !overlay.classList.contains('open')) return;
   overlay.classList.remove('instant-open');
+  if (depthRecede) overlay.classList.add('depth-receding');
   overlay.classList.remove('open');
   overlay.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
   clearInterval(wallAuroraTimer);
-  if (wallParticlesCtrl) {
-    wallParticlesCtrl.destroy();
-    wallParticlesCtrl = null;
-  }
-  wallCleanups.forEach((fn) => fn());
-  wallCleanups = [];
-  const grid = document.getElementById('wall-grid');
-  if (grid) grid.innerHTML = '';
+  setWallSearchMode(false);
+
+  const teardown = () => {
+    overlay.classList.remove('depth-receding');
+    if (wallParticlesCtrl) {
+      wallParticlesCtrl.destroy();
+      wallParticlesCtrl = null;
+    }
+    wallCleanups.forEach((fn) => fn());
+    wallCleanups = [];
+    const grid = document.getElementById('wall-grid');
+    if (grid) grid.innerHTML = '';
+    refreshAllSharedPills({ immediate: true });
+  };
+
+  clearTimeout(wallCloseTimer);
+  if (depthRecede) wallCloseTimer = setTimeout(teardown, 300);
+  else teardown();
 }
 
 function renderSkillModalBody() {
@@ -1359,34 +1545,62 @@ function bindEvents(scrubberCtrl) {
     copyText(window.location.href, state.lang === 'zh' ? `${state.activeId} 直达链接` : `link to ${state.activeId}`);
   });
 
-  // Specimen Matrix 6x6 open/close + opening header shortcuts
+  // Specimen Matrix 6x6 open/close + opening header shortcuts + Dynamic Island
   document.getElementById('open-wall-btn').addEventListener('click', () => openExhibitionWall());
+  document.getElementById('studio-back-matrix')?.addEventListener('click', () => openExhibitionWall());
   document.getElementById('wall-close-btn').addEventListener('click', () => {
     foley.playTick(1320);
     closeExhibitionWall();
   });
   document.getElementById('wall-lang-btn').addEventListener('click', toggleLang);
-  document.getElementById('wall-skill-btn').addEventListener('click', () => {
-    closeExhibitionWall();
-    openSkillModal();
+  document.getElementById('wall-skill-btn').addEventListener('click', (e) => {
+    openSkillModal(e.currentTarget);
   });
 
-  // Skill Modal
-  document.getElementById('rail-skill').addEventListener('click', openSkillModal);
-  document.getElementById('mob-skill').addEventListener('click', openSkillModal);
+  // 2.1 Matrix Dynamic Island category tabs (FLIP Grid Reflow + 1.7 Shared Spring Pill)
+  document.querySelectorAll('.wall-island-tab[data-wall-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      foley.playTick(1380);
+      state.wallCategory = btn.dataset.wallCat;
+      document.querySelectorAll('.wall-island-tab').forEach((b) => {
+        b.classList.toggle('active', b.dataset.wallCat === state.wallCategory);
+      });
+      sharedPills.islandCat?.update();
+      applyWallFilter({ animateFlip: true });
+    });
+  });
+
+  // 2.1 Matrix Dynamic Island fluid search expansion
+  document.getElementById('wall-search-trigger')?.addEventListener('click', () => {
+    foley.playTick(1440);
+    setWallSearchMode(true);
+  });
+  document.getElementById('wall-search-close')?.addEventListener('click', () => {
+    foley.playTick(1220);
+    setWallSearchMode(false);
+  });
+  document.getElementById('wall-search-input')?.addEventListener('input', (e) => {
+    state.wallQuery = e.target.value || '';
+    applyWallFilter({ animateFlip: true });
+  });
+
+  // Skill Modal (1.6 Origin-Anchored Elastic Launch)
+  document.getElementById('rail-skill').addEventListener('click', (e) => openSkillModal(e.currentTarget));
+  document.getElementById('mob-skill').addEventListener('click', (e) => openSkillModal(e.currentTarget));
   document.getElementById('skill-close').addEventListener('click', closeSkillModal);
   document.getElementById('skill-backdrop').addEventListener('click', (e) => {
     if (e.target.id === 'skill-backdrop') closeSkillModal();
   });
   document.getElementById('skill-download-btn').addEventListener('click', downloadSkillFile);
   document.getElementById('skill-copy-all').addEventListener('click', () => {
-    copyText(buildFullSkillPrompt(state.lang), `all 50 prompts (${state.lang.toUpperCase()})`);
+    copyText(buildFullSkillPrompt(state.lang), `all 56 prompts (${state.lang.toUpperCase()})`);
   });
   document.querySelectorAll('.skill-tab').forEach((btn) => {
     btn.addEventListener('click', () => {
       foley.playTick(1300);
       state.skillTab = btn.dataset.skillTab;
       renderSkillModalBody();
+      sharedPills.skillTab?.update();
     });
   });
   document.querySelectorAll('.lang-tab[data-lang]').forEach((btn) => {
@@ -1394,6 +1608,7 @@ function bindEvents(scrubberCtrl) {
       foley.playTick(1360);
       state.lang = btn.dataset.lang;
       syncLangUI();
+      sharedPills.skillLang?.update();
     });
   });
 
@@ -1405,13 +1620,14 @@ function bindEvents(scrubberCtrl) {
     });
   });
 
-  // Curated scenario filter pills + bundle copy
+  // Curated scenario filter pills + bundle copy (with 1.7 Shared Spring Pill)
   document.querySelectorAll('.filter-pill[data-filter-key]').forEach((btn) => {
     btn.addEventListener('click', () => {
       foley.playTick(1280);
       state.filterKey = btn.dataset.filterKey;
       syncURL();
       renderChapters();
+      sharedPills.filterPack?.update();
     });
   });
   document.getElementById('copy-bundle-btn').addEventListener('click', () => {
@@ -1420,7 +1636,7 @@ function bindEvents(scrubberCtrl) {
     copyText(buildScenarioBundlePrompt(f), state.lang === 'zh' ? f.labelZh : f.label);
   });
 
-  // Studio playback controls
+  // Studio playback controls (with 1.7 Shared Spring Pill)
   document.querySelectorAll('[data-studio-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
       foley.playTick(1440);
@@ -1428,6 +1644,7 @@ function bindEvents(scrubberCtrl) {
       syncURL();
       const p = PATTERNS.find((x) => x.id === state.activeId);
       if (p) mountStudioStage(p, { animateSettle: true });
+      sharedPills.studioMode?.update();
     });
   });
 
@@ -1474,25 +1691,40 @@ function bindEvents(scrubberCtrl) {
     const activePattern = PATTERNS.find((x) => x.id === state.activeId);
     const hueEdition = activeCh || (activePattern ? activePattern.edition : '5.0');
     document.documentElement.style.setProperty('--ambient-hue', editionMeta(hueEdition).ambient);
+    sharedPills.railExplore?.update();
+    sharedPills.railEditions?.update();
   }, { passive: true });
 
-  // Global Keyboard-First Studio Shortcuts (⌘K, Space, C, ←/→, Esc)
+  // Global Keyboard-First Studio & Matrix Shortcuts (⌘K, Space, C, ←/→, Esc)
   window.addEventListener('keydown', (e) => {
+    const wallOpen = document.getElementById('wall-overlay')?.classList.contains('open');
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
-      const inp = document.getElementById('study-search');
-      if (inp) { inp.focus(); inp.select(); }
+      if (wallOpen) {
+        setWallSearchMode(true);
+      } else {
+        const inp = document.getElementById('study-search');
+        if (inp) { inp.focus(); inp.select(); }
+      }
       return;
     }
     if (e.key === 'Escape') {
+      if (state.skillOpen) {
+        closeSkillModal();
+        return;
+      }
+      if (wallOpen && state.wallSearching) {
+        setWallSearchMode(false);
+        return;
+      }
       closeExhibitionWall();
-      closeSkillModal();
       return;
     }
     if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
     if (e.key === '/') {
       e.preventDefault();
-      document.getElementById('study-search')?.focus();
+      if (wallOpen) setWallSearchMode(true);
+      else document.getElementById('study-search')?.focus();
     } else if (e.key === ' ') {
       e.preventDefault();
       scrubberCtrl.togglePause();
@@ -1501,6 +1733,7 @@ function bindEvents(scrubberCtrl) {
       syncURL();
       const p = PATTERNS.find((x) => x.id === state.activeId);
       if (p) mountStudioStage(p, { animateSettle: true });
+      sharedPills.studioMode?.update();
       foley.playTick(1460);
     } else if (e.key === 'ArrowRight') {
       stepStudy(1);
@@ -1519,6 +1752,7 @@ function boot() {
   initEmotiveOrb();
   initSearch();
   const scrubberCtrl = initScrubber();
+  initSharedPills();
   bindEvents(scrubberCtrl);
   selectStudioStudy(state.activeId, { animateSettle: false, updateURL: hasDeepLinkStudy });
   // Default landing experience: open straight into the Pure-Black Luminous-Particle 6×6 Specimen Matrix

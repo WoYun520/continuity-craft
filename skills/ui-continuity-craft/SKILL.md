@@ -1,6 +1,6 @@
 ---
 name: ui-continuity-craft
-description: Audit and polish UI state transitions with spatial continuity, tactile physics, optical shaders, and hardware feedback across Web, Electron, iOS, Android, and Flutter. Covers 50 production-verified patterns (Editions 1.0–8.0).
+description: Audit and polish UI state transitions with spatial continuity, tactile physics, optical shaders, hardware feedback, and AI Agent native UI across Web, Electron, iOS, Android, and Flutter. Covers 56 production-verified patterns (Editions 1.0–9.0).
 ---
 
 # UI Continuity Motion & Anti-Demo Surface Engineering Spec (1.0–9.0 · 56 Patterns)
