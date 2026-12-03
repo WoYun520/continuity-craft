@@ -3,6 +3,7 @@ import { CHAPTERS, PATTERNS, buildFullSkillPrompt, buildSkillMarkdown, CLI_SNIPP
 import { INTERACTIVE_HINTS, easeApple, easeSpring, openHoldClose } from './demos/math.js';
 import { DemoScheduler, LOOP_DURATION, quantizeBeforeTime } from './demos/registry.js';
 import { foley } from './audio/foley.js';
+import { mountLivePlayground } from './playground/live-playground.js';
 
 /* 8-Edition Chromatic Identity System (OpenAI-restrained museum pigments) */
 const EDITION_META = {
@@ -122,6 +123,7 @@ const state = {
 const scheduler = new DemoScheduler();
 let studioCleanups = [];
 let galleryCleanups = [];
+let playgroundCtrl = null;
 let toastTimer = null;
 let searchHighlightIdx = -1;
 
@@ -315,6 +317,13 @@ function renderShell() {
                 <span id="nav-studio-txt">Live Studio</span>
               </span>
               <span class="rail-num">60fps</span>
+            </a>
+            <a class="rail-link" href="#playground" data-rail="playground" style="--dot:#10B981;--dot-wash:rgba(16,185,129,0.09)">
+              <span class="rail-link-l">
+                <span class="rail-dot"></span>
+                <span id="nav-pg-txt">Playground</span>
+              </span>
+              <span class="rail-num">APP</span>
             </a>
             <a class="rail-link" href="#chapters" data-rail="all">
               <span class="rail-link-l">
@@ -562,6 +571,9 @@ function renderShell() {
               <p class="pillar-desc-zh">支持单项 Prompt 复制、按产品场景一键打包复制组合规范，或直接安装完整 SKILL.md。</p>
             </div>
           </section>
+
+          <!-- Stage 3: Full-App Interactive Micro-Product Playground + Dieter Rams Master Switch -->
+          <section class="pg-section" id="playground"></section>
 
           <!-- Curated Scenario Filter & Prompt Bundle Bar -->
           <div class="filter-bar" id="filter-bar" role="region" aria-label="Curated scenario filters">
@@ -1041,6 +1053,7 @@ function syncLangUI() {
   document.getElementById('rail-skill').textContent = isZh ? '安装 Skill' : 'Install Skill';
   document.getElementById('mob-skill').textContent = isZh ? '安装 Skill' : 'Install Skill';
   document.getElementById('nav-studio-txt').textContent = isZh ? '实时工坊' : 'Live Studio';
+  document.getElementById('nav-pg-txt').textContent = isZh ? '整机试玩台' : 'Playground';
   document.getElementById('nav-all-txt').textContent = isZh ? '全部标本' : 'All Specimens';
   document.getElementById('lbl-explore').textContent = isZh ? '探索' : 'Explore';
   document.getElementById('lbl-editions').textContent = isZh ? '九大章节' : 'Editions';
@@ -1100,6 +1113,7 @@ function syncLangUI() {
     document.getElementById('studio-bottom-title').textContent = `${p.id} ${p.title}${isZh && p.titleZh ? ` · ${p.titleZh}` : ''}`;
     if (state.studioMode === 'compare') mountStudioStage(p, { animateSettle: false });
   }
+  if (playgroundCtrl) playgroundCtrl.syncLang();
   if (state.skillOpen) renderSkillModalBody();
 }
 
@@ -1280,14 +1294,17 @@ function bindEvents(scrubberCtrl) {
   // Scroll-active left-rail highlighting + ambient side-wash hue drift
   window.addEventListener('scroll', () => {
     const chEls = CHAPTERS.map((c) => document.getElementById(`chapter-${c.id}`)).filter(Boolean);
+    const pgEl = document.getElementById('playground');
     let activeCh = null;
     for (const el of chEls) {
       if (el.getBoundingClientRect().top <= 170) activeCh = el.id.replace('chapter-', '');
     }
+    const pgActive = !activeCh && pgEl && pgEl.getBoundingClientRect().top <= 240;
     document.querySelectorAll('[data-rail-ch]').forEach((a) => {
       a.classList.toggle('active', a.dataset.railCh === activeCh);
     });
-    document.querySelector('[data-rail="studio"]')?.classList.toggle('active', !activeCh);
+    document.querySelector('[data-rail="playground"]')?.classList.toggle('active', Boolean(pgActive));
+    document.querySelector('[data-rail="studio"]')?.classList.toggle('active', !activeCh && !pgActive);
 
     const activePattern = PATTERNS.find((x) => x.id === state.activeId);
     const hueEdition = activeCh || (activePattern ? activePattern.edition : '5.0');
@@ -1330,6 +1347,7 @@ function bindEvents(scrubberCtrl) {
 function boot() {
   hydrateFromURL();
   renderShell();
+  playgroundCtrl = mountLivePlayground(document.getElementById('playground'), { getLang: () => state.lang });
   renderChapters();
   initEmotiveOrb();
   initSearch();
