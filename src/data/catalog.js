@@ -189,7 +189,7 @@ description: Audit and polish UI state transitions with spatial continuity, tact
 
 export const CLI_SNIPPETS = {
   antigravity: `# One-line Agent Skills CLI (Antigravity / Claude / Cursor / Codex)
-npx skills add <your-github>/continuity-craft
+npx skills add WoYun520/continuity-craft
 
 # Or install downloaded SKILL.md manually into Antigravity
 mkdir -p ~/.gemini/config/skills/ui-continuity-craft

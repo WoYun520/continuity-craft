@@ -8,7 +8,7 @@ description: Audit and polish UI state transitions with spatial continuity, tact
 ## Workflow
 1. Scan the existing codebase for abrupt state cuts or layout jumps and propose a prioritized Top-10 audit.
 2. Implement user-selected transitions incrementally using native APIs (FLIP, View Transitions, matchedGeometryEffect, WebGL2) without adding bloat.
-3. Follow the 50 Continuity Craft specifications below.
+3. Follow the 56 Continuity Craft specifications below.
 
 Core Rules:
 1. Motion Continuity: Edit transitions inside the existing stack without bloat. Animate GPU-only transform/opacity, fade outgoing content within 25–35%, fade incoming content past 45–55%, shorten desktop durations to 2/3 of mobile, keep every transition interruptible mid-flight, and fall back to ~150ms fade under prefers-reduced-motion.

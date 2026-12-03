@@ -8,7 +8,7 @@ description: Audit and polish UI state transitions with spatial continuity, tact
 ## 工作流程
 1. 先扫描当前项目里所有硬切/闪烁的状态跳转，列出 Top 10 优先改造点。
 2. 每次只落地用户选定的 1–2 个过渡，绝不引入多余动画库。
-3. 严格遵守下方的 50 条连续性模式规范与物理缓动参数。
+3. 严格遵守下方的 56 条连续性模式规范与物理缓动参数。
 
 核心铁律：
 1. 动效连续性：仅在现有代码库内优化状态过渡，优先 GPU transform/opacity 防重排；旧内容前 30% 淡出、新内容过 50% 淡入防重影；桌面端时长取手机端 2/3；全部支持中途打断，prefers-reduced-motion 下统一降级为 150ms 淡入淡出。
