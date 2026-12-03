@@ -3,14 +3,17 @@ name: ui-continuity-craft
 description: Audit and polish UI state transitions with spatial continuity, tactile physics, optical shaders, and hardware feedback across Web, Electron, iOS, Android, and Flutter. Covers 50 production-verified patterns (Editions 1.0–8.0).
 ---
 
-# UI Continuity & Motion Engineering Spec (1.0–9.0 · 56 Patterns)
+# UI Continuity Motion & Anti-Demo Surface Engineering Spec (1.0–9.0 · 56 Patterns)
 
 ## Workflow
 1. Scan the existing codebase for abrupt state cuts or layout jumps and propose a prioritized Top-10 audit.
 2. Implement user-selected transitions incrementally using native APIs (FLIP, View Transitions, matchedGeometryEffect, WebGL2) without adding bloat.
 3. Follow the 50 Continuity Craft specifications below.
 
-Core Rules: Edit transitions strictly inside the existing stack without adding bloat. Animate GPU-only transform/opacity, fade outgoing content within 25–35%, fade incoming content past 45–55%, shorten desktop durations to 2/3 of mobile, keep all motion interruptible mid-flight, and fall back to ~150ms fade under prefers-reduced-motion.
+Core Rules:
+1. Motion Continuity: Edit transitions inside the existing stack without bloat. Animate GPU-only transform/opacity, fade outgoing content within 25–35%, fade incoming content past 45–55%, shorten desktop durations to 2/3 of mobile, keep every transition interruptible mid-flight, and fall back to ~150ms fade under prefers-reduced-motion.
+2. Anti-Demo Visual Craft: Never float mid-size white boxes inside generic light-grey panels. Anchor hero surfaces on intentional museum color-blocking or one contrasting obsidian ground, and interpolate multi-hue gradients `in oklch` so transitions never turn muddy grey.
+3. Surface Precision: Enforce concentric radii (`outerRadius = innerRadius + padding`), use layered transparent `box-shadow` elevation instead of flat grey borders, and align optical geometry + tabular numerals.
 
 ## 1.1 Shared-Element Navigation
 Upgrade list-to-detail navigation with spatial continuity: morph the clicked row title into the detail page heading, expand its thumbnail into the hero media, and contract the previous title into the back button. Fade detail body copy in only past 50% displacement and allow instant mid-flight back interruption.

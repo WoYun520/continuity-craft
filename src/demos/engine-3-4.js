@@ -93,14 +93,15 @@ export const DEMOS_3_4 = {
     };
   },
 
-  // 3.3 Magnetic Pull Button (Interactive hover)
+  // 3.3 Magnetic Pull Button (Deep Cobalt × Acid Lime Color-Blocking)
   '3.3'(el) {
     el.innerHTML = `
-      <div class="d-rng" style="position:absolute;width:240px;height:240px;border-radius:999px;border:1px dashed rgba(255,255,255,.10)"></div>
-      <div class="d-btn" style="width:164px;height:56px;border-radius:999px;background:#FAFAF8;color:#0D0D0F;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 44px -10px rgba(0,0,0,.8)">
-        <span class="d-in" style="font-size:15px;font-weight:600">Explore →</span>
+      <div style="position:relative;width:560px;height:350px;background:radial-gradient(circle at 50% 50%,#18359E 0%,#09133D 58%,#040717 100%);display:flex;align-items:center;justify-content:center">
+      <div class="d-rng" style="position:absolute;width:244px;height:244px;border-radius:999px;border:1.5px dashed rgba(212,255,62,.24)"></div>
+      <div class="d-btn" style="width:172px;height:58px;border-radius:999px;background:#D4FF3E;color:#09133D;display:flex;align-items:center;justify-content:center;box-shadow:0 22px 48px -10px rgba(212,255,62,.42)">
+        <span class="d-in" style="font-size:15px;font-weight:700;letter-spacing:-0.01em">Explore →</span>
       </div>
-      ${MAC_CURSOR_WHITE}`;
+      ${MAC_CURSOR_WHITE}</div>`;
     const btn = el.querySelector('.d-btn'), inn = el.querySelector('.d-in'), rng = el.querySelector('.d-rng'), cur = el.querySelector('svg');
     const ptr = attachStagePointer(el);
     return {
@@ -120,21 +121,22 @@ export const DEMOS_3_4 = {
     };
   },
 
-  // 3.4 Gaussian Magnification Dock (Interactive hover)
+  // 3.4 Gaussian Magnification Dock (Sunlit Tahoe Peach-Sky × Jewel-Tone App Icons)
   '3.4'(el) {
     const icons = [
-      '<circle cx="12" cy="12" r="7"/>',
-      '<rect x="5" y="5" width="14" height="14" rx="3.5"/>',
-      '<path d="M12 4l8 15H4L12 4z" stroke-linejoin="round"/>',
-      '<path d="M5 12h14M12 5v14" stroke-linecap="round"/>',
-      '<path d="M4 15c3-6 5-6 8 0s5 6 8 0" stroke-linecap="round"/>',
-      '<circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8"/>'
+      { svg: '<circle cx="12" cy="12" r="7"/>', bg: 'linear-gradient(145deg,#2563EB,#1D4ED8)' },
+      { svg: '<rect x="5" y="5" width="14" height="14" rx="3.5"/>', bg: 'linear-gradient(145deg,#FF5A36,#DC2626)' },
+      { svg: '<path d="M12 4l8 15H4L12 4z" stroke-linejoin="round"/>', bg: 'linear-gradient(145deg,#10B981,#047857)' },
+      { svg: '<path d="M5 12h14M12 5v14" stroke-linecap="round"/>', bg: 'linear-gradient(145deg,#8B5CF6,#6D28D9)' },
+      { svg: '<path d="M4 15c3-6 5-6 8 0s5 6 8 0" stroke-linecap="round"/>', bg: 'linear-gradient(145deg,#F59E0B,#D97706)' },
+      { svg: '<circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8"/>', bg: 'linear-gradient(145deg,#18181B,#09090B)' },
     ];
     el.innerHTML = `
-      <div style="height:68px;padding:0 14px 10px;border-radius:22px;background:rgba(13,13,15,.045);border:1px solid rgba(13,13,15,.075);display:flex;align-items:flex-end;gap:10px;margin-top:30px">
-        ${icons.map((ic,i)=>`<div class="d-i${i}" style="width:46px;height:46px;border-radius:13px;background:#FFF;border:1px solid rgba(13,13,15,.08);display:flex;align-items:center;justify-content:center;color:#0D0D0F;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${ic}</svg></div>`).join('')}
-      </div>${MAC_CURSOR_DARK}`;
-    const items = icons.map((_, i) => el.querySelector(`.d-i${i}`)), cur = el.querySelector('svg:last-child');
+      <div style="position:relative;width:560px;height:350px;background:linear-gradient(135deg in oklch,#FFE0CC 0%,#D8ECFF 54%,#E8DEFF 100%);display:flex;align-items:center;justify-content:center">
+      <div style="height:72px;padding:0 16px 11px;border-radius:24px;background:rgba(255,255,255,.52);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 20px 44px -18px rgba(13,13,15,.22);display:flex;align-items:flex-end;gap:10px;margin-top:34px">
+        ${icons.map((ic,i)=>`<div class="d-i${i}" style="width:46px;height:46px;border-radius:13px;background:${ic.bg};box-shadow:0 8px 18px -6px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.35);display:flex;align-items:center;justify-content:center;color:#FFFFFF;flex-shrink:0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">${ic.svg}</svg></div>`).join('')}
+      </div>${MAC_CURSOR_DARK}</div>`;
+    const items = icons.map((_, i) => el.querySelector(`.d-i${i}`)), cur = el.querySelector(':scope > div > svg');
     const ptr = attachStagePointer(el);
     return {
       tick(T) {

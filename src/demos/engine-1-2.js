@@ -3,24 +3,28 @@ import { easeApple, easeSpring, lerp, clamp, smoothstep, openHoldClose, MAC_CURS
 const DUR = 6.0;
 
 export const DEMOS_1_2 = {
-  // 1.1 Shared-Element Navigation
+  // 1.1 Shared-Element Navigation (Klein Blue × Warm Cream × Vermilion Color-Blocking)
   '1.1'(el) {
     el.innerHTML = `
-      <div style="position:relative;width:430px;height:270px;border-radius:20px;background:#FFF;border:1px solid rgba(13,13,15,.08);box-shadow:0 16px 40px -16px rgba(13,13,15,.14);overflow:hidden">
+      <div style="width:560px;height:350px;background:radial-gradient(circle at 22% 18%,#1E50E8 0%,#002FA7 52%,#071542 100%);display:flex;align-items:center;justify-content:center">
+      <div style="position:relative;width:430px;height:270px;border-radius:22px;background:#FBF9F4;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 28px 60px -18px rgba(0,12,48,.58);overflow:hidden">
         <div class="d-list" style="position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;gap:10px">
-          <div style="font-size:17px;font-weight:700;color:#0D0D0F;margin-bottom:2px">Journal</div>
-          <div style="height:60px;border-radius:14px;background:#FAFAF8;border:1px solid rgba(13,13,15,.06)"></div>
-          <div style="height:60px;border-radius:14px;background:#FAFAF8;border:1px solid rgba(13,13,15,.06);padding:10px 12px;display:flex;align-items:center;gap:12px">
-            <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#9FD8FF,#3B9EFF)"></div>
-            <div><div style="font-size:13px;font-weight:600;color:#0D0D0F">Motion cadence</div><div style="font-size:11px;color:#8E8E98">3 min read</div></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
+            <span style="font-size:17px;font-weight:700;color:#0D0D0F;letter-spacing:-0.02em">Monograph</span>
+            <span style="font-size:10px;font-family:var(--font-mono);padding:3px 8px;border-radius:99px;background:#002FA7;color:#FBF9F4;font-weight:600">ISSUE 09</span>
+          </div>
+          <div style="height:60px;border-radius:14px;background:#F2EDE2"></div>
+          <div style="height:60px;border-radius:14px;background:#F2EDE2;padding:10px 12px;display:flex;align-items:center;gap:12px">
+            <div style="width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg in oklch,#FFB800,#EA4325)"></div>
+            <div><div style="font-size:13px;font-weight:600;color:#0D0D0F">Motion cadence</div><div style="font-size:11px;color:#6E6A60">3 min read</div></div>
           </div>
         </div>
-        <div class="d-sheet" style="position:absolute;inset:0;background:#FFF;opacity:0"></div>
-        <div class="d-back" style="position:absolute;left:18px;top:16px;font-size:12px;font-weight:600;color:#3B9EFF;opacity:0">‹ Journal</div>
-        <div class="d-thumb" style="position:absolute;background:linear-gradient(135deg,#0D0D0F,#3B9EFF);z-index:5"></div>
+        <div class="d-sheet" style="position:absolute;inset:0;background:#FBF9F4;opacity:0"></div>
+        <div class="d-back" style="position:absolute;left:18px;top:15px;font-size:12px;font-weight:600;color:#002FA7;opacity:0">‹ Monograph</div>
+        <div class="d-thumb" style="position:absolute;background:linear-gradient(135deg in oklch,#FF4D29,#002FA7);z-index:5"></div>
         <div class="d-title" style="position:absolute;font-weight:700;color:#0D0D0F;white-space:nowrap;transform-origin:left top;z-index:6">Spatial continuity</div>
-        <div class="d-body" style="position:absolute;left:22px;right:22px;top:194px;font-size:12px;line-height:1.6;color:#6E6E78;z-index:6">Title and media morph directly into header and hero without vanishing or rebuilding.</div>
-      </div>`;
+        <div class="d-body" style="position:absolute;left:22px;right:22px;top:194px;font-size:12px;line-height:1.6;color:#57534E;z-index:6">Title and media morph directly into header and hero without vanishing or rebuilding.</div>
+      </div></div>`;
     const list = el.querySelector('.d-list'), sheet = el.querySelector('.d-sheet'), back = el.querySelector('.d-back');
     const thumb = el.querySelector('.d-thumb'), title = el.querySelector('.d-title'), body = el.querySelector('.d-body');
     return (T) => {
@@ -126,19 +130,20 @@ export const DEMOS_1_2 = {
     };
   },
 
-  // 1.4 Search Bar Dock & FLIP Filter
+  // 1.4 Search Bar Dock & FLIP Filter (Deep Forest Emerald × Acid Lime Color-Blocking)
   '1.4'(el) {
     el.innerHTML = `
-      <div style="position:relative;width:430px;height:270px;border-radius:20px;background:#FFF;border:1px solid rgba(13,13,15,.08);box-shadow:0 16px 40px -16px rgba(13,13,15,.12);padding:18px;overflow:hidden">
-        <div class="d-hdr" style="font-size:18px;font-weight:700;color:#0D0D0F">Workspace</div>
-        <div class="d-sbar" style="position:absolute;left:18px;right:18px;height:38px;border-radius:12px;background:#F4F4F1;border:1px solid rgba(13,13,15,.07);padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:13px">
-          <span class="d-q" style="color:#0D0D0F;font-weight:500"></span>
-          <span class="d-can" style="color:#3B9EFF;font-weight:600;font-size:12px">Cancel</span>
+      <div style="width:560px;height:350px;background:radial-gradient(circle at 78% 20%,#114A3B 0%,#08251E 56%,#041310 100%);display:flex;align-items:center;justify-content:center">
+      <div style="position:relative;width:430px;height:270px;border-radius:22px;background:rgba(12,34,28,0.88);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 26px 56px -18px rgba(0,0,0,.65);padding:18px;overflow:hidden">
+        <div class="d-hdr" style="font-size:18px;font-weight:700;color:#F4FBF8;letter-spacing:-0.02em">Command Index</div>
+        <div class="d-sbar" style="position:absolute;left:18px;right:18px;height:38px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(200,255,61,.24);padding:0 12px;display:flex;align-items:center;justify-content:space-between;font-size:13px">
+          <span class="d-q" style="color:#F4FBF8;font-weight:500"></span>
+          <span class="d-can" style="color:#C8FF3D;font-weight:600;font-size:12px">Cancel</span>
         </div>
-        <div class="d-r0" style="position:absolute;left:18px;right:18px;height:44px;border-radius:12px;background:#FAFAF8;border:1px solid rgba(13,13,15,.06);padding:0 14px;display:flex;align-items:center;font-size:13px;font-weight:500;color:#0D0D0F">Typography scale</div>
-        <div class="d-r1" style="position:absolute;left:18px;right:18px;height:44px;border-radius:12px;background:#FAFAF8;border:1px solid rgba(13,13,15,.06);padding:0 14px;display:flex;align-items:center;font-size:13px;font-weight:500;color:#0D0D0F">Motion continuity</div>
-        <div class="d-r2" style="position:absolute;left:18px;right:18px;height:44px;border-radius:12px;background:#FAFAF8;border:1px solid rgba(13,13,15,.06);padding:0 14px;display:flex;align-items:center;font-size:13px;font-weight:500;color:#0D0D0F">Optical glass</div>
-      </div>`;
+        <div class="d-r0" style="position:absolute;left:18px;right:18px;height:44px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:0 14px;display:flex;align-items:center;font-size:13px;font-weight:500;color:#D6EAE3">Typography scale</div>
+        <div class="d-r1" style="position:absolute;left:18px;right:18px;height:44px;border-radius:12px;background:rgba(200,255,61,.11);border:1px solid rgba(200,255,61,.28);padding:0 14px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:600;color:#F6FFF0"><span>Motion continuity</span><span style="font-size:10px;font-family:var(--font-mono);color:#C8FF3D">MATCH</span></div>
+        <div class="d-r2" style="position:absolute;left:18px;right:18px;height:44px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);padding:0 14px;display:flex;align-items:center;font-size:13px;font-weight:500;color:#D6EAE3">Optical glass</div>
+      </div></div>`;
     const hdr = el.querySelector('.d-hdr'), sbar = el.querySelector('.d-sbar'), q = el.querySelector('.d-q'), can = el.querySelector('.d-can');
     const r0 = el.querySelector('.d-r0'), r1 = el.querySelector('.d-r1'), r2 = el.querySelector('.d-r2');
     return (T) => {
@@ -149,9 +154,9 @@ export const DEMOS_1_2 = {
       can.style.opacity = clamp((p - 0.3) / 0.5);
       const word = 'Motion';
       q.textContent = p > 0.3 ? word.slice(0, Math.round(filt * word.length)) : 'Search...';
-      q.style.color = filt > 0.05 ? '#0D0D0F' : '#8E8E98';
+      q.style.color = filt > 0.05 ? '#FFFFFF' : 'rgba(214,234,227,0.55)';
       r0.style.top = lerp(104, 72, p) + 'px'; r0.style.opacity = clamp(1 - filt * 1.4);
-      r1.style.top = lerp(lerp(156, 124, p), 72, filt) + 'px'; r1.style.borderColor = filt > 0.5 ? '#3B9EFF' : 'rgba(13,13,15,.06)';
+      r1.style.top = lerp(lerp(156, 124, p), 72, filt) + 'px'; r1.style.borderColor = filt > 0.5 ? '#C8FF3D' : 'rgba(200,255,61,.24)';
       r2.style.top = lerp(208, 176, p) + 'px'; r2.style.opacity = clamp(1 - filt * 1.4);
     };
   },
@@ -219,18 +224,19 @@ export const DEMOS_1_2 = {
     };
   },
 
-  // 1.7 Elastic Shared Tab Capsule (Interactive click)
+  // 1.7 Elastic Shared Tab Capsule (Signal Vermilion × Obsidian Color-Blocking)
   '1.7'(el) {
     el.innerHTML = `
+      <div style="width:560px;height:350px;background:radial-gradient(circle at 50% 24%,rgba(255,77,41,0.22),#0A0A0E 66%);display:flex;align-items:center;justify-content:center">
       <div style="width:450px;display:flex;flex-direction:column;gap:18px">
-        <div class="d-tbar" style="position:relative;height:52px;padding:5px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10);display:grid;grid-template-columns:repeat(4,1fr);align-items:center">
-          <div class="d-cap" style="position:absolute;top:5px;height:40px;border-radius:11px;background:#3B9EFF;transform-origin:center center"></div>
+        <div class="d-tbar" style="position:relative;height:52px;padding:5px;border-radius:16px;background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 16px 36px -14px rgba(0,0,0,.7);display:grid;grid-template-columns:repeat(4,1fr);align-items:center">
+          <div class="d-cap" style="position:absolute;top:5px;height:42px;border-radius:11px;background:linear-gradient(135deg in oklch,#FF5A36,#E11D48);box-shadow:0 8px 22px -6px rgba(255,90,54,.65);transform-origin:center center"></div>
           ${['Overview','Motion','Timing','Verify'].map((w,i)=>`<div class="d-t${i}" data-interactive="true" style="position:relative;z-index:2;text-align:center;font-size:13px;font-weight:600;cursor:pointer;padding:10px 0;user-select:none">${w}</div>`).join('')}
         </div>
-        <div style="position:relative;height:120px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);overflow:hidden;display:flex;align-items:center;padding:0 24px">
-          <div class="d-sub" style="font-size:16px;font-weight:600;color:#FAFAF8">Single shared capsule</div>
+        <div style="position:relative;height:120px;border-radius:20px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);overflow:hidden;display:flex;align-items:center;padding:0 24px">
+          <div class="d-sub" style="font-size:17px;font-weight:600;color:#FAFAF8;letter-spacing:-0.02em">Single shared capsule</div>
         </div>
-      </div>`;
+      </div></div>`;
     const cap = el.querySelector('.d-cap'), sub = el.querySelector('.d-sub');
     const tabs = [0,1,2,3].map(i => el.querySelector(`.d-t${i}`));
     const labels = ['Single shared capsule','Leading edge stretches 15%','Desktop runs at 2/3 speed','Interruptible mid-flight'];
@@ -379,23 +385,23 @@ export const DEMOS_1_2 = {
     };
   },
 
-  // 2.4 Tabular Odometer Counter
+  // 2.4 Tabular Odometer Counter (Braun Warm Stone × Obsidian × Botanical Emerald)
   '2.4'(el) {
     el.innerHTML = `
-      <div style="display:flex;flex-direction:column;align-items:center;gap:14px">
-        <div style="font-size:12px;font-weight:500;color:#7A7A85">Available balance</div>
-        <div style="display:inline-flex;align-items:center;font-size:58px;font-weight:600;letter-spacing:-0.03em;font-variant-numeric:tabular-nums;color:#0D0D0F;height:66px;line-height:66px">
-          <span style="color:#8E8E98;font-weight:500">$</span>
+      <div style="width:560px;height:350px;background:linear-gradient(155deg,#F2EDE2 0%,#E8E1D3 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
+        <div style="font-size:11.5px;font-family:var(--font-mono);font-weight:600;letter-spacing:0.06em;color:#6E685B">TREASURY LEDGER · USD</div>
+        <div style="display:inline-flex;align-items:center;font-size:62px;font-weight:600;letter-spacing:-0.035em;font-variant-numeric:tabular-nums;color:#111113;height:66px;line-height:66px">
+          <span style="color:#857E70;font-weight:500">$</span>
           <span style="height:66px;overflow:hidden"><span class="d-n0" style="display:flex;flex-direction:column"></span></span>
-          <span style="color:#8E8E98">,</span>
+          <span style="color:#857E70">,</span>
           <span style="height:66px;overflow:hidden"><span class="d-n1" style="display:flex;flex-direction:column"></span></span>
           <span style="height:66px;overflow:hidden"><span class="d-n2" style="display:flex;flex-direction:column"></span></span>
           <span style="height:66px;overflow:hidden"><span class="d-n3" style="display:flex;flex-direction:column"></span></span>
-          <span style="color:#8E8E98">.</span>
+          <span style="color:#857E70">.</span>
           <span style="height:66px;overflow:hidden"><span class="d-n4" style="display:flex;flex-direction:column"></span></span>
           <span style="height:66px;overflow:hidden"><span class="d-n5" style="display:flex;flex-direction:column"></span></span>
         </div>
-        <div style="padding:6px 14px;border-radius:999px;background:rgba(13,13,15,.055);font-size:13px;font-weight:500;color:#0D0D0F"><span style="display:inline-block;width:7px;height:7px;border-radius:99px;background:#10B981;margin-right:7px"></span>+$1,566.50</div>
+        <div style="padding:6px 15px;border-radius:999px;background:#0D2E24;font-size:13px;font-weight:600;color:#C8FF3D;box-shadow:0 10px 24px -12px rgba(13,46,36,.55)"><span style="display:inline-block;width:7px;height:7px;border-radius:99px;background:#C8FF3D;margin-right:7px"></span>+$1,566.50</div>
       </div>`;
     const strips = [0,1,2,3,4,5].map(i => {
       const s = el.querySelector(`.d-n${i}`);

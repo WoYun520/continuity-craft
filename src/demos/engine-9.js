@@ -188,10 +188,11 @@ export const DEMOS_9 = {
     };
   },
 
-  // 9.2 Thinking Trace Seamless Fold
+  // 9.2 Thinking Trace Seamless Fold (Warm Editorial Cream × Electric Indigo)
   '9.2'(el) {
     el.innerHTML = `
-      <div style="width:452px;padding:18px 20px;border-radius:20px;background:#FFFFFF;border:1px solid rgba(13,13,15,0.09);box-shadow:0 18px 44px -26px rgba(0,0,0,0.16);display:flex;flex-direction:column;gap:12px">
+      <div style="width:560px;height:350px;background:linear-gradient(150deg in oklch,#F7F1E4 0%,#EDE9FE 100%);display:flex;align-items:center;justify-content:center">
+      <div style="width:452px;padding:18px 20px;border-radius:22px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(79,70,229,0.08),0 24px 52px -22px rgba(46,16,101,0.22);display:flex;flex-direction:column;gap:12px">
         <div class="d-th-hdr" style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:12px;background:#F6F7FA;border:1px solid rgba(13,13,15,0.06)">
           <div style="display:flex;align-items:center;gap:8px;position:relative;overflow:hidden">
             <span class="d-th-dot" style="width:8px;height:8px;border-radius:99px;background:#4F46E5"></span>
@@ -211,7 +212,7 @@ export const DEMOS_9 = {
           <div style="font-size:13.5px;font-weight:600;color:#0D0D0F">Motion Continuity Plan Ready</div>
           <div style="font-size:12.5px;line-height:1.5;color:#52525B">Replaced stepped layout jumps with a 460ms spring fold so the answer settles calmly in place.</div>
         </div>
-      </div>`;
+      </div></div>`;
 
     const title = el.querySelector('.d-th-title');
     const shimmer = el.querySelector('.d-th-shimmer');
@@ -259,10 +260,11 @@ export const DEMOS_9 = {
     };
   },
 
-  // 9.3 Artifact Canvas FLIP Split
+  // 9.3 Artifact Canvas FLIP Split (Deep Midnight Navy × Vermilion-Sky Artifact)
   '9.3'(el) {
     el.innerHTML = `
-      <div style="position:relative;width:512px;height:296px;border-radius:20px;background:#FFFFFF;border:1px solid rgba(13,13,15,0.09);box-shadow:0 18px 46px -26px rgba(0,0,0,0.16);overflow:hidden">
+      <div style="width:560px;height:350px;background:radial-gradient(circle at 80% 18%,#1E2B6B 0%,#0B1026 65%);display:flex;align-items:center;justify-content:center">
+      <div style="position:relative;width:512px;height:296px;border-radius:22px;background:#FBF9F5;box-shadow:0 28px 60px -20px rgba(0,0,0,0.65);overflow:hidden">
         <!-- Left Chat Pane -->
         <div class="d-chat" style="position:absolute;top:0;left:0;bottom:0;padding:18px 18px;display:flex;flex-direction:column;gap:10px;border-right:1px solid transparent">
           <div style="font-size:11px;font-weight:600;color:#71717A;letter-spacing:0.02em">ASSISTANT</div>
@@ -284,7 +286,7 @@ export const DEMOS_9 = {
             <span class="d-art-tabs" style="font-family:var(--font-mono);font-size:10px;color:#A1A1AA">Preview · Code</span>
           </div>
           <div style="flex:1;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px">
-            <div style="height:48px;border-radius:10px;background:linear-gradient(135deg,#4F46E5,#0284C7);display:flex;align-items:center;padding:0 12px;color:#FFF;font-size:12px;font-weight:600">
+            <div style="height:48px;border-radius:10px;background:linear-gradient(135deg in oklch,#FF5A36,#4F46E5);display:flex;align-items:center;padding:0 12px;color:#FFF;font-size:12px;font-weight:600">
               Pro Workspace · $20/mo
             </div>
             <div class="d-art-extra" style="display:flex;flex-direction:column;gap:6px;opacity:0">
@@ -296,7 +298,7 @@ export const DEMOS_9 = {
             </div>
           </div>
         </div>
-      </div>`;
+      </div></div>`;
 
     const chat = el.querySelector('.d-chat');
     const ghost = el.querySelector('.d-ghost-slot');
@@ -489,35 +491,36 @@ export const DEMOS_9 = {
     };
   },
 
-  // 9.6 Generative UI Tool-Call Morph
+  // 9.6 Generative UI Tool-Call Morph (Sunlit Mediterranean Sky × Apricot in OKLCH)
   '9.6'(el) {
     el.innerHTML = `
-      <div class="d-gen-box" style="position:relative;overflow:hidden;background:#FFFFFF;border:1px solid rgba(13,13,15,0.1);box-shadow:0 20px 48px -24px rgba(79,70,229,0.28)">
+      <div style="width:560px;height:350px;background:linear-gradient(135deg in oklch,#1D4ED8 0%,#38BDF8 48%,#FB923C 100%);display:flex;align-items:center;justify-content:center">
+      <div class="d-gen-box" style="position:relative;overflow:hidden;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,0.95),0 26px 56px -18px rgba(15,23,42,0.42)">
         <!-- Compact Tool-Call Pill -->
-        <div class="d-tool-pill" style="position:absolute;inset:0;padding:0 16px;display:flex;align-items:center;gap:9px;font-family:var(--font-mono);font-size:12px;color:#4F46E5;white-space:nowrap">
-          <span style="width:8px;height:8px;border-radius:99px;background:#4F46E5"></span>
+        <div class="d-tool-pill" style="position:absolute;inset:0;padding:0 16px;display:flex;align-items:center;gap:9px;font-family:var(--font-mono);font-size:12px;color:#1D4ED8;font-weight:600;white-space:nowrap">
+          <span style="width:8px;height:8px;border-radius:99px;background:#1D4ED8"></span>
           <span>get_weather("Tokyo")</span>
         </div>
 
         <!-- Expanded Generative UI Live Widget -->
-        <div class="d-gen-widget" style="position:absolute;inset:0;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,#FFFFFF 0%,#EEF2FF 62%,#E0F2FE 100%)">
+        <div class="d-gen-widget" style="position:absolute;inset:0;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg in oklch,#FFFFFF 0%,#EFF6FF 62%,#FFF7ED 100%)">
           <div style="display:flex;justify-content:space-between;align-items:flex-start">
             <div>
-              <div style="font-size:11px;font-family:var(--font-mono);color:#4F46E5;font-weight:600">TOKYO · LIVE WIDGET</div>
+              <div style="font-size:11px;font-family:var(--font-mono);color:#1D4ED8;font-weight:600">TOKYO · LIVE WIDGET</div>
               <div style="font-size:34px;font-weight:600;letter-spacing:-0.04em;color:#0D0D0F;line-height:1.1;margin-top:2px">21°C</div>
             </div>
-            <div style="width:42px;height:42px;border-radius:999px;background:radial-gradient(circle at 34% 32%,#FDE047,#F59E0B 72%);box-shadow:0 10px 24px rgba(245,158,11,0.38)"></div>
+            <div style="width:42px;height:42px;border-radius:999px;background:radial-gradient(circle at 34% 32%,#FDE047,#F97316 72%);box-shadow:0 10px 24px rgba(249,115,22,0.42)"></div>
           </div>
           <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
             ${[['14:00','21°'],['16:00','20°'],['18:00','18°'],['20:00','16°']].map(([hr,tp]) => `
-              <div style="padding:7px 8px;border-radius:10px;background:rgba(255,255,255,0.82);border:1px solid rgba(13,13,15,0.06);text-align:center">
+              <div style="padding:7px 8px;border-radius:10px;background:rgba(255,255,255,0.88);box-shadow:0 2px 8px -4px rgba(15,23,42,0.12);text-align:center">
                 <div style="font-size:10px;color:#71717A;font-family:var(--font-mono)">${hr}</div>
                 <div style="font-size:13px;font-weight:600;color:#0D0D0F;margin-top:2px">${tp}</div>
               </div>
             `).join('')}
           </div>
         </div>
-      </div>`;
+      </div></div>`;
 
     const box = el.querySelector('.d-gen-box');
     const pill = el.querySelector('.d-tool-pill');

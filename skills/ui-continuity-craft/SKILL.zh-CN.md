@@ -3,14 +3,17 @@ name: ui-continuity-craft
 description: Audit and polish UI state transitions with spatial continuity, tactile physics, optical shaders, and hardware feedback across Web, Electron, iOS, Android, and Flutter. Covers 50 production-verified patterns (Editions 1.0–8.0).
 ---
 
-# UI 连续性动效完整规范（1.0–9.0 · 共 56 项）
+# UI 连续性动效与去 Demo 化视觉规范（1.0–9.0 · 共 56 项）
 
 ## 工作流程
 1. 先扫描当前项目里所有硬切/闪烁的状态跳转，列出 Top 10 优先改造点。
 2. 每次只落地用户选定的 1–2 个过渡，绝不引入多余动画库。
 3. 严格遵守下方的 50 条连续性模式规范与物理缓动参数。
 
-执行铁律：仅在现有代码库内修改状态过渡，优先纯 transform/opacity 防重排，旧内容前 30% 淡出、新内容过 50% 淡入防重影，桌面端时长取手机端 2/3，动画中途可随时打断，系统开启减弱动态效果时降级为 150ms 淡入淡出。
+核心铁律：
+1. 动效连续性：仅在现有代码库内优化状态过渡，优先 GPU transform/opacity 防重排；旧内容前 30% 淡出、新内容过 50% 淡入防重影；桌面端时长取手机端 2/3；全部支持中途打断，prefers-reduced-motion 下统一降级为 150ms 淡入淡出。
+2. 拒绝“灰框套白框”廉价 Demo 感：主体需落在有明确情绪的撞色底幕或对比色带上（如克莱因蓝×暖奶油、深墨绿×酸性青柠、黑曜石×晨曦流彩），渐变显式使用 `in oklch` 防止中间发灰。
+3. 表面精修：严格遵循同心圆角（`外圆角 = 内圆角 + padding`），用多层透明 `box-shadow` 塑造物理悬浮厚度而非廉价 1px 灰线，图标笔触匹配文字字重。
 
 ## 1.1 Shared-Element Navigation
 给列表进详情页加上空间连续性过渡：点击列表行时，行标题延续缩放为详情页主标题，缩略图延展为头图，原页面标题收为返回按钮；详情正文位移过 50% 后再淡入防重影，动画中途按返回必须能从当前帧原路退回。

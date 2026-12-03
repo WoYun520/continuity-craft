@@ -123,6 +123,8 @@ const state = {
 const scheduler = new DemoScheduler();
 let studioCleanups = [];
 let galleryCleanups = [];
+let wallCleanups = [];
+let wallAuroraTimer = null;
 let playgroundCtrl = null;
 let toastTimer = null;
 let searchHighlightIdx = -1;
@@ -325,6 +327,13 @@ function renderShell() {
               </span>
               <span class="rail-num">APP</span>
             </a>
+            <button class="rail-link" id="open-wall-btn" type="button" style="--dot:#FF5A36;--dot-wash:rgba(255,90,54,0.09)">
+              <span class="rail-link-l">
+                <span class="rail-dot"></span>
+                <span id="nav-wall-txt">6×6 Wall</span>
+              </span>
+              <span class="rail-num">36</span>
+            </button>
             <a class="rail-link" href="#chapters" data-rail="all">
               <span class="rail-link-l">
                 <span class="rail-dot" style="--dot:#0D0D0F"></span>
@@ -631,6 +640,21 @@ function renderShell() {
             <button class="oai-btn primary" id="skill-download-btn" type="button">Download SKILL.md</button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- 6×6 Obsidian Dawn-Aurora Live Exhibition Wall (36 Simultaneous Live Tiles) -->
+    <div class="wall-overlay" id="wall-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+      <div class="wall-bar">
+        <div class="wall-bar-l">
+          <span class="rail-orb"></span>
+          <span class="wall-title" id="wall-title-txt">Continuity● · 6×6 Exhibition Wall</span>
+          <span class="wall-sub" id="wall-sub-txt">36 live interactions · 60fps · Click any tile to inspect</span>
+        </div>
+        <button class="wall-close-btn" id="wall-close-btn" type="button">✕ Close (Esc)</button>
+      </div>
+      <div class="wall-scroll">
+        <div class="wall-grid" id="wall-grid"></div>
       </div>
     </div>
 
@@ -1054,7 +1078,10 @@ function syncLangUI() {
   document.getElementById('mob-skill').textContent = isZh ? '安装 Skill' : 'Install Skill';
   document.getElementById('nav-studio-txt').textContent = isZh ? '实时工坊' : 'Live Studio';
   document.getElementById('nav-pg-txt').textContent = isZh ? '整机试玩台' : 'Playground';
+  document.getElementById('nav-wall-txt').textContent = isZh ? '6×6 暗夜展墙' : '6×6 Wall';
   document.getElementById('nav-all-txt').textContent = isZh ? '全部标本' : 'All Specimens';
+  document.getElementById('wall-title-txt').textContent = isZh ? 'Continuity● · 6×6 暗夜流彩展墙' : 'Continuity● · 6×6 Exhibition Wall';
+  document.getElementById('wall-sub-txt').textContent = isZh ? '36 组真代码 60fps 同屏动态 · 点击任意格子进入工坊细看' : '36 live interactions · 60fps · Click any tile to inspect';
   document.getElementById('lbl-explore').textContent = isZh ? '探索' : 'Explore';
   document.getElementById('lbl-editions').textContent = isZh ? '九大章节' : 'Editions';
   document.getElementById('sound-lbl').textContent = isZh ? (state.soundOn ? '拟音开' : '拟音关') : (state.soundOn ? 'Sound On' : 'Sound');
@@ -1136,6 +1163,92 @@ function closeSkillModal() {
   document.body.style.overflow = '';
 }
 
+/* ================= 6×6 Obsidian Dawn-Aurora Exhibition Wall (36 Live Tiles) ================= */
+const WALL_36_IDS = [
+  '9.1', '5.1', '5.3', '2.1', '8.1', '1.1',
+  '9.2', '9.3', '9.4', '9.5', '9.6', '8.2',
+  '1.4', '1.7', '2.4', '3.3', '3.4', '8.3',
+  '1.2', '1.3', '1.5', '1.6', '2.2', '2.3',
+  '2.5', '2.6', '3.1', '3.2', '3.5', '3.6',
+  '4.1', '4.2', '6.1', '6.4', '7.1', '8.4',
+];
+
+function openExhibitionWall() {
+  foley.playChime();
+  const overlay = document.getElementById('wall-overlay');
+  const grid = document.getElementById('wall-grid');
+  if (!overlay || !grid) return;
+
+  wallCleanups.forEach((fn) => fn());
+  wallCleanups = [];
+  grid.innerHTML = '';
+
+  const frag = document.createDocumentFragment();
+  const tiles = [];
+
+  WALL_36_IDS.forEach((id) => {
+    const p = PATTERNS.find((x) => x.id === id);
+    if (!p) return;
+    const tile = document.createElement('div');
+    tile.className = 'wall-tile';
+    tile.dataset.wallId = p.id;
+
+    const stage = document.createElement('div');
+    stage.className = `wall-tile-stage ${p.theme === 'dark' ? 'theme-dark' : 'theme-white'}`;
+
+    const foot = document.createElement('div');
+    foot.className = 'wall-tile-foot';
+    foot.innerHTML = `
+      <span class="wall-tile-name">${state.lang === 'zh' && p.titleZh ? p.titleZh : p.title}</span>
+      <span class="wall-tile-id">${p.id}</span>
+    `;
+
+    tile.appendChild(stage);
+    tile.appendChild(foot);
+    tile.addEventListener('click', () => {
+      closeExhibitionWall();
+      selectStudioStudy(p.id, { scrollToStudio: true });
+    });
+
+    frag.appendChild(tile);
+    tiles.push(tile);
+    wallCleanups.push(scheduler.mount(p.id, stage, { alwaysActive: true, mode: 'after', lockedMode: true }));
+  });
+
+  grid.appendChild(frag);
+  overlay.classList.add('open');
+  overlay.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+
+  // Sweep dawn-aurora border spotlight across 3 live tiles at a time
+  let cursor = 0;
+  const sweep = () => {
+    tiles.forEach((t) => t.classList.remove('aurora-lit'));
+    if (tiles.length) {
+      tiles[cursor % tiles.length].classList.add('aurora-lit');
+      tiles[(cursor + 7) % tiles.length].classList.add('aurora-lit');
+      tiles[(cursor + 19) % tiles.length].classList.add('aurora-lit');
+      cursor = (cursor + 1) % tiles.length;
+    }
+  };
+  sweep();
+  clearInterval(wallAuroraTimer);
+  wallAuroraTimer = setInterval(sweep, 1400);
+}
+
+function closeExhibitionWall() {
+  const overlay = document.getElementById('wall-overlay');
+  if (!overlay || !overlay.classList.contains('open')) return;
+  overlay.classList.remove('open');
+  overlay.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+  clearInterval(wallAuroraTimer);
+  wallCleanups.forEach((fn) => fn());
+  wallCleanups = [];
+  const grid = document.getElementById('wall-grid');
+  if (grid) grid.innerHTML = '';
+}
+
 function renderSkillModalBody() {
   const body = document.getElementById('skill-body');
   document.querySelectorAll('.skill-tab').forEach((btn) => {
@@ -1205,6 +1318,10 @@ function bindEvents(scrubberCtrl) {
     syncURL();
     copyText(window.location.href, state.lang === 'zh' ? `${state.activeId} 直达链接` : `link to ${state.activeId}`);
   });
+
+  // Exhibition Wall 6x6 open/close
+  document.getElementById('open-wall-btn').addEventListener('click', openExhibitionWall);
+  document.getElementById('wall-close-btn').addEventListener('click', closeExhibitionWall);
 
   // Skill Modal
   document.getElementById('rail-skill').addEventListener('click', openSkillModal);
@@ -1320,6 +1437,7 @@ function bindEvents(scrubberCtrl) {
       return;
     }
     if (e.key === 'Escape') {
+      closeExhibitionWall();
       closeSkillModal();
       return;
     }
