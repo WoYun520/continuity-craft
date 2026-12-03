@@ -1,8 +1,9 @@
 import { PATTERNS_1_4 } from './patterns-1-4.js';
 import { PATTERNS_5_8 } from './patterns-5-8.js';
+import { PATTERNS_9 } from './patterns-9.js';
 
 export const EDITIONS = [
-  { id: 'all', label: 'All (50)' },
+  { id: 'all', label: 'All (56)' },
   { id: '1.0', label: '1.0 Spatial' },
   { id: '2.0', label: '2.0 State' },
   { id: '3.0', label: '3.0 Physics' },
@@ -11,6 +12,7 @@ export const EDITIONS = [
   { id: '6.0', label: '6.0 Acoustic' },
   { id: '7.0', label: '7.0 Desktop' },
   { id: '8.0', label: '8.0 Hardware' },
+  { id: '9.0', label: '9.0 AI Agent' },
 ];
 
 export const CHAPTERS = [
@@ -78,6 +80,14 @@ export const CHAPTERS = [
     thesis: 'Dieter Rams switches, Nothing LED matrices, and sculpted mechanical keycaps in pure code.',
     thesisZh: '用纯代码重现博朗实体开关、Nothing 点阵圆盘与机械键帽的克制工业美学。',
   },
+  {
+    num: '09',
+    id: '9.0',
+    title: 'AI Agent Native UI',
+    titleZh: 'AI Agent 原生交互',
+    thesis: 'Fluid voice orbs, zero-jump reasoning folds, Canvas FLIP splits, inline diffs, and swarm graphs.',
+    thesisZh: '面向 2026 智能体产品的液态语音球、思维链无缝折叠、画布推开、流式 Diff 与多智能体拓扑。',
+  },
 ];
 
 export const HERO_PRESETS = [
@@ -137,17 +147,23 @@ export const TITLES_ZH = {
   '8.4': '磁阻棘轮旋转编码器',
   '8.5': '博朗模拟惯性指针表',
   '8.6': '生物识别光圈解锁',
+  '9.1': 'AI 语音液态声纹球',
+  '9.2': '思维链无缝呼吸折叠',
+  '9.3': 'Artifact 画布 FLIP 推开',
+  '9.4': 'Cursor 流式 Diff 与采纳',
+  '9.5': '多智能体并行拓扑脉冲',
+  '9.6': '工具调用→生成式卡片变形',
 };
 
-export const PATTERNS = [...PATTERNS_1_4, ...PATTERNS_5_8].map((p) => ({
+export const PATTERNS = [...PATTERNS_1_4, ...PATTERNS_5_8, ...PATTERNS_9].map((p) => ({
   ...p,
   titleZh: TITLES_ZH[p.id] || '',
 }));
 
 export function buildFullSkillPrompt(lang = 'en') {
   const header = lang === 'zh'
-    ? '# UI 连续性动效完整规范（1.0–8.0 · 共 50 项）\n\n执行铁律：仅在现有代码库内修改状态过渡，优先纯 transform/opacity 防重排，旧内容前 30% 淡出、新内容过 50% 淡入防重影，桌面端时长取手机端 2/3，动画中途可随时打断，系统开启减弱动态效果时降级为 150ms 淡入淡出。\n\n'
-    : '# UI Continuity & Motion Engineering Spec (1.0–8.0 · 50 Patterns)\n\nCore Rules: Edit transitions strictly inside the existing stack without adding bloat. Animate GPU-only transform/opacity, fade outgoing content within 25–35%, fade incoming content past 45–55%, shorten desktop durations to 2/3 of mobile, keep all motion interruptible mid-flight, and fall back to ~150ms fade under prefers-reduced-motion.\n\n';
+    ? '# UI 连续性动效完整规范（1.0–9.0 · 共 56 项）\n\n执行铁律：仅在现有代码库内修改状态过渡，优先纯 transform/opacity 防重排，旧内容前 30% 淡出、新内容过 50% 淡入防重影，桌面端时长取手机端 2/3，动画中途可随时打断，系统开启减弱动态效果时降级为 150ms 淡入淡出。\n\n'
+    : '# UI Continuity & Motion Engineering Spec (1.0–9.0 · 56 Patterns)\n\nCore Rules: Edit transitions strictly inside the existing stack without adding bloat. Animate GPU-only transform/opacity, fade outgoing content within 25–35%, fade incoming content past 45–55%, shorten desktop durations to 2/3 of mobile, keep all motion interruptible mid-flight, and fall back to ~150ms fade under prefers-reduced-motion.\n\n';
 
   const body = PATTERNS.map((p) => {
     const prompt = lang === 'zh' ? p.promptZh : p.promptEn;

@@ -78,24 +78,33 @@ const EDITION_META = {
     ambient: 'rgba(220, 38, 38, 0.10)',
     law: 'Machined Detents · Tactile LEDs',
   },
+  '9.0': {
+    short: 'AI Agent',
+    shortZh: 'AI 智能体',
+    color: '#4F46E5',
+    wash: 'rgba(79, 70, 229, 0.09)',
+    glow: 'rgba(99, 102, 241, 0.25)',
+    ambient: 'rgba(79, 70, 229, 0.115)',
+    law: 'Agentic Continuity · Live Reasoning',
+  },
 };
 
 const ANCHOR_PICKS = [
+  { id: '9.1', label: 'Voice Fluid Orb', labelZh: 'AI 语音液态球' },
   { id: '5.1', label: 'Liquid Glass', labelZh: '液态玻璃' },
+  { id: '9.5', label: 'Agent Swarm', labelZh: '多智能体拓扑' },
   { id: '5.3', label: 'Elastic Wire', labelZh: '节点连线' },
   { id: '2.1', label: 'Dynamic Island', labelZh: '灵动岛' },
-  { id: '1.1', label: 'Shared-Element', labelZh: '共享元素' },
-  { id: '8.2', label: 'Nothing Matrix', labelZh: 'Nothing 点阵' },
   { id: '8.1', label: 'Dieter Rams', labelZh: '博朗开关' },
 ];
 
 const SCENARIO_FILTERS = [
-  { key: 'all', label: 'All 50', labelZh: '全部 50', ids: null },
+  { key: 'all', label: 'All 56', labelZh: '全部 56', ids: null },
+  { key: 'ai-agent', label: 'AI Agent (9.0)', labelZh: 'AI 智能体新品', ids: ['9.1', '9.2', '9.3', '9.4', '9.5', '9.6'] },
   { key: 'interactive', label: 'Interactive', labelZh: '可直接交互', ids: Object.keys(INTERACTIVE_HINTS) },
-  { key: 'ai-chat', label: 'AI Chat Apps', labelZh: 'AI 对话产品包', ids: ['2.4', '2.1', '3.1', '4.2', '5.1', '6.1', '7.1'] },
-  { key: 'saas', label: 'SaaS & Dashboards', labelZh: 'SaaS 后台包', ids: ['1.1', '1.4', '2.3', '4.1', '4.4', '5.3', '7.3'] },
-  { key: 'mobile', label: 'Mobile & iOS', labelZh: '移动端 / iOS 包', ids: ['1.2', '1.3', '2.1', '2.2', '3.2', '3.3', '6.2'] },
-  { key: 'optics-hw', label: 'WebGL & Hardware', labelZh: '光学与硬件包', ids: ['5.1', '5.2', '5.4', '8.1', '8.2', '8.3', '8.4'] },
+  { key: 'ai-chat', label: 'AI Chat Pack', labelZh: 'AI 对话组合包', ids: ['9.1', '9.2', '9.3', '9.6', '2.5', '2.1', '5.1'] },
+  { key: 'saas', label: 'SaaS & IDE', labelZh: 'SaaS / IDE 包', ids: ['9.4', '9.5', '1.1', '1.4', '4.1', '5.3', '7.3'] },
+  { key: 'mobile', label: 'Mobile & iOS', labelZh: '移动端 / iOS 包', ids: ['1.2', '1.3', '2.1', '2.2', '3.2', '3.3', '8.1'] },
 ];
 
 const state = {
@@ -200,7 +209,7 @@ function downloadSkillFile() {
 /* ================= Live Physics Curve Evaluator (for Real-Time Oscilloscope) ================= */
 function evalStudyCurve(pattern, loopT) {
   const curve = (pattern?.curve || '').toLowerCase();
-  if (curve.includes('glsl') || curve.includes('sine') || curve.includes('harmonic') || pattern?.edition === '5.0' || pattern?.edition === '6.0') {
+  if (curve.includes('glsl') || curve.includes('sine') || curve.includes('harmonic') || pattern?.edition === '5.0' || pattern?.edition === '6.0' || pattern?.id === '9.1') {
     const ph = (loopT / LOOP_DURATION) * Math.PI * 2;
     return 0.5 + 0.44 * Math.sin(ph);
   }
@@ -312,7 +321,7 @@ function renderShell() {
                 <span class="rail-dot" style="--dot:#0D0D0F"></span>
                 <span id="nav-all-txt">All Specimens</span>
               </span>
-              <span class="rail-num">50</span>
+              <span class="rail-num">56</span>
             </a>
           </nav>
 
@@ -373,7 +382,7 @@ function renderShell() {
                 <i style="background:#059669"></i>
                 <i style="background:#DC2626"></i>
               </span>
-              <span id="eyebrow-txt">Interactive Motion Laboratory · Editions 1.0–8.0</span>
+              <span id="eyebrow-txt">Interactive Motion Laboratory · Editions 1.0–9.0</span>
             </div>
 
             <h1 class="opening-headline">
@@ -383,11 +392,11 @@ function renderShell() {
             </h1>
 
             <p class="opening-sub">
-              Fifty live interface continuity specimens built in native WebGL2, Canvas, SVG, and CSS.
+              Fifty-six live interface continuity specimens—including AI Agent native UI—built in native WebGL2, Canvas, SVG, and CSS.
               Compare Default AI against Continuity● side-by-side, scrub frame-by-frame, and copy production prompts.
             </p>
             <p class="opening-sub-zh">
-              50 项原生纯代码 60fps 交互连续性标本——零录屏，支持双屏同频对照、时间轴逐帧搓条与实时曲线示波，一键复制中英文 AI Prompt。
+              56 项原生纯代码 60fps 交互连续性标本（含最新 AI Agent 液态球 / 思维链 / 生成式卡片 / 流式 Diff）——零录屏，支持双屏同频对照与逐帧搓条。
             </p>
 
             <div class="search-bar-row">
@@ -397,7 +406,7 @@ function renderShell() {
                 id="study-search"
                 type="search"
                 autocomplete="off"
-                placeholder="Search 50 studies (e.g. liquid glass, 灵动岛, Nothing, slider)..."
+                placeholder="Search 56 studies (e.g. voice orb, liquid glass, 思维链, Diff, Nothing)..."
               />
               <span class="search-kbd-hint" aria-hidden="true">⌘K</span>
               <div class="search-results-pop" id="search-results" role="listbox"></div>
@@ -530,7 +539,7 @@ function renderShell() {
               <div class="pillar-icon" style="--p-color:#2563EB;--p-wash:rgba(37,99,235,0.09)">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>
               </div>
-              <div class="pillar-title">50 Live Native Engines</div>
+              <div class="pillar-title">56 Live Native Engines</div>
               <p class="pillar-desc">Real-time WebGL2 shaders, Canvas 2D physics, SVG curves, and FLIP transforms running at 60fps—zero prerecorded videos.</p>
               <p class="pillar-desc-zh">全部由原生 WebGL2、Canvas、SVG 与 CSS 实时演算，60fps 真交互，拒绝任何录屏视频。</p>
             </div>
@@ -574,7 +583,7 @@ function renderShell() {
           <section class="chapters-flow" id="chapters"></section>
 
           <footer class="oai-footer">
-            <span>Continuity● — 50 Live Studies in Interface Motion</span>
+            <span>Continuity● — 56 Live Studies in Interface Motion</span>
             <span>Native WebGL2 · Canvas 2D · SVG · CSS · Press ⌘K to search · Space to pause</span>
           </footer>
         </div>
@@ -586,7 +595,7 @@ function renderShell() {
       <div class="skill-shell">
         <div class="modal-hdr">
           <div>
-            <div style="font-size:12px;color:var(--ink-muted);margin-bottom:2px">Agent Skill · Editions 1.0–8.0 (50 Patterns)</div>
+            <div style="font-size:12px;color:var(--ink-muted);margin-bottom:2px">Agent Skill · Editions 1.0–9.0 (56 Patterns)</div>
             <h2 style="font-size:20px;font-weight:600;letter-spacing:-0.02em">Install Continuity Skill</h2>
           </div>
           <button class="modal-close" id="skill-close" type="button" aria-label="Close">✕</button>
@@ -606,7 +615,7 @@ function renderShell() {
         <div class="modal-foot">
           <span style="font-size:12px;color:var(--ink-muted)">Antigravity · Claude Code · Cursor · Codex</span>
           <div style="display:flex;gap:8px">
-            <button class="oai-btn" id="skill-copy-all" type="button">Copy All 50</button>
+            <button class="oai-btn" id="skill-copy-all" type="button">Copy All 56</button>
             <button class="oai-btn primary" id="skill-download-btn" type="button">Download SKILL.md</button>
           </div>
         </div>
@@ -1034,12 +1043,12 @@ function syncLangUI() {
   document.getElementById('nav-studio-txt').textContent = isZh ? '实时工坊' : 'Live Studio';
   document.getElementById('nav-all-txt').textContent = isZh ? '全部标本' : 'All Specimens';
   document.getElementById('lbl-explore').textContent = isZh ? '探索' : 'Explore';
-  document.getElementById('lbl-editions').textContent = isZh ? '八大章节' : 'Editions';
+  document.getElementById('lbl-editions').textContent = isZh ? '九大章节' : 'Editions';
   document.getElementById('sound-lbl').textContent = isZh ? (state.soundOn ? '拟音开' : '拟音关') : (state.soundOn ? 'Sound On' : 'Sound');
   document.getElementById('share-btn-txt').textContent = isZh ? '分享链接' : 'Share';
   document.getElementById('recipe-lbl').textContent = isZh ? '核心代码与实时曲线' : 'Core Recipe & Motion Curve';
   document.getElementById('spec-copy-code').textContent = isZh ? '复制代码' : 'Copy Code';
-  document.getElementById('eyebrow-txt').textContent = isZh ? '交互连续性光学实验室 · Editions 1.0–8.0' : 'Interactive Motion Laboratory · Editions 1.0–8.0';
+  document.getElementById('eyebrow-txt').textContent = isZh ? '交互连续性光学实验室 · Editions 1.0–9.0' : 'Interactive Motion Laboratory · Editions 1.0–9.0';
 
   // Mode pills bilingual sync
   const modeLabels = {
@@ -1126,13 +1135,13 @@ function renderSkillModalBody() {
       <div style="padding:14px;border-radius:14px;border:1px solid var(--border);background:var(--surface);display:flex;justify-content:space-between;align-items:center;gap:12px">
         <div>
           <div style="font-family:var(--font-mono);font-size:12.5px;font-weight:500">ui-continuity-craft/${state.lang === 'zh' ? 'SKILL.zh-CN.md' : 'SKILL.md'}</div>
-          <div style="font-size:12px;color:var(--ink-muted);margin-top:2px">50 production continuity specs · ${kb} KB</div>
+          <div style="font-size:12px;color:var(--ink-muted);margin-top:2px">56 production continuity specs · ${kb} KB</div>
         </div>
         <button class="oai-btn" id="skill-copy-md" type="button">Copy File</button>
       </div>
       <pre class="spec-code-pre" style="max-height:240px;overflow-y:auto"></pre>
     `;
-    body.querySelector('pre').textContent = md.slice(0, 1350) + '\n\n... (all 50 patterns included)';
+    body.querySelector('pre').textContent = md.slice(0, 1350) + '\n\n... (all 56 patterns included)';
     body.querySelector('#skill-copy-md').addEventListener('click', () => copyText(md, 'SKILL.md'));
   } else if (state.skillTab === 'cli') {
     const targets = [

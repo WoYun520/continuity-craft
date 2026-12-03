@@ -3,7 +3,7 @@ name: ui-continuity-craft
 description: Audit and polish UI state transitions with spatial continuity, tactile physics, optical shaders, and hardware feedback across Web, Electron, iOS, Android, and Flutter. Covers 50 production-verified patterns (Editions 1.0–8.0).
 ---
 
-# UI 连续性动效完整规范（1.0–8.0 · 共 50 项）
+# UI 连续性动效完整规范（1.0–9.0 · 共 56 项）
 
 ## 工作流程
 1. 先扫描当前项目里所有硬切/闪烁的状态跳转，列出 Top 10 优先改造点。
@@ -161,3 +161,21 @@ Nothing 17×17 圆形点阵屏：在哑光凹陷圆盘内排布环形点阵，�
 
 ## 8.6 Biometric Aperture Lock Morph
 生物识别光圈锁定：先在圆角方框内扫过极简识别光束，验证瞬间把 rx 平滑过渡为正圆并填满外圈进度环，最后用 stroke-dashoffset 一笔画出绿色对勾。
+
+## 9.1 OpenAI Voice Fluid Orb
+用 WebGL2 实现有机 AI 语音液态球而非僵硬缩放圆：在柔和圆形 SDF 遮罩内叠加三层相位错开的流体波纹，让云雾湍流与球体呼吸随实时语音能量起伏，并向指针方向平滑牵引高光内核。
+
+## 9.2 Thinking Trace Seamless Fold
+设计零跳动的 AI 思维链折叠条：思考阶段在标题上扫过低对比度流光并逐条滑入推理步骤，完成后平滑收合为单行耗时摘要胶囊，同时下方正文柔顺显影，绝不触发突然跳屏。
+
+## 9.3 Artifact Canvas FLIP Split
+用 FLIP 空间连续性实现对话卡片到右侧 Artifact 画布的推开转场：左侧对话栏平滑收窄至 42%，气泡中的预览卡直接连续形变展开为右侧可编辑画布，共享标题栏且零闪烁重绘。
+
+## 9.4 Cursor Inline Diff Stream
+让 AI 行内代码 Diff 兼具清晰度与顺滑感：待删除行柔暗为半透明猩红，新增代码以翡翠绿微光自左向右流式刷入，点击 Accept ⌘⏎ 时平滑收合旧行并消隐高亮，周边代码零跳动。
+
+## 9.5 Multi-Agent Swarm Topology
+将多智能体协作可视化为克制而鲜活的拓扑流：主协调节点沿平滑三次贝塞尔路径并行派发发光任务包给 3 位专职 Agent，驱动各自圆环进度条柔顺填满，最后汇聚归流至「Shipped ✓」完成节点。
+
+## 9.6 Generative UI Tool-Call Morph
+让 AI 工具调用胶囊（如 get_forecast("Tokyo")）在原地无缝变形为富交互 Generative UI 卡片：用弹簧曲线平滑展开宽高与圆角，前 30% 淡出等宽工具标签，过 50% 柔顺浮现实时组件内容。

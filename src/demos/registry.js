@@ -3,12 +3,14 @@ import { DEMOS_1_2 } from './engine-1-2.js';
 import { DEMOS_3_4 } from './engine-3-4.js';
 import { DEMOS_5_6 } from './engine-5-6.js';
 import { DEMOS_7_8 } from './engine-7-8.js';
+import { DEMOS_9 } from './engine-9.js';
 
 export const DEMO_MAP = {
   ...DEMOS_1_2,
   ...DEMOS_3_4,
   ...DEMOS_5_6,
   ...DEMOS_7_8,
+  ...DEMOS_9,
 };
 
 export const LOOP_DURATION = 6.0;
@@ -20,7 +22,7 @@ export function quantizeBeforeTime(T) {
 }
 
 // Studies whose own shader/logic handles mode === 'before' continuously (e.g. flat blur vs WebGL refraction)
-const CONTINUOUS_BEFORE_IDS = new Set(['5.1', '5.2', '3.6', '3.2']);
+const CONTINUOUS_BEFORE_IDS = new Set(['5.1', '5.2', '3.6', '3.2', '9.1']);
 
 export class DemoScheduler {
   constructor() {

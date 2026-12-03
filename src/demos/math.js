@@ -72,6 +72,8 @@ export const INTERACTIVE_HINTS = {
   '6.6': 'Scrub audio',
   '8.1': 'Click switch',
   '8.3': 'Press keys',
+  '9.1': 'Move orb',
+  '9.4': 'Click accept',
 };
 
 export function attachStagePointer(el) {

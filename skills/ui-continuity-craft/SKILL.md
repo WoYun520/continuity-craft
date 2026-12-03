@@ -3,7 +3,7 @@ name: ui-continuity-craft
 description: Audit and polish UI state transitions with spatial continuity, tactile physics, optical shaders, and hardware feedback across Web, Electron, iOS, Android, and Flutter. Covers 50 production-verified patterns (Editions 1.0–8.0).
 ---
 
-# UI Continuity & Motion Engineering Spec (1.0–8.0 · 50 Patterns)
+# UI Continuity & Motion Engineering Spec (1.0–9.0 · 56 Patterns)
 
 ## Workflow
 1. Scan the existing codebase for abrupt state cuts or layout jumps and propose a prioritized Top-10 audit.
@@ -161,3 +161,21 @@ Drive a pivoted analog needle across a 24-tick minimalist semicircle scale using
 
 ## 8.6 Biometric Aperture Lock Morph
 Morph a rounded-square biometric scanner frame smoothly into a circle (rx 34→68) after a gentle scan beam sweep, fill an outer verification ring, and draw an emerald checkmark via stroke-dashoffset.
+
+## 9.1 OpenAI Voice Fluid Orb
+Build an organic AI voice orb in WebGL2 instead of a static pulsing circle: layer 3 phase-shifted trigonometric fluid octaves inside a soft circular SDF mask, modulate internal cloud turbulence and radius breathing with live voice energy, and pull the specular core smoothly toward pointer input.
+
+## 9.2 Thinking Trace Seamless Fold
+Design an AI reasoning trace accordion that never snaps layout: sweep a low-contrast specular shimmer across "Thinking..." while streaming stepped thoughts inside a clipped container, then collapse height smoothly to a compact summary pill as the final answer fades in below.
+
+## 9.3 Artifact Canvas FLIP Split
+Transition from an inline AI chat artifact card to a side-by-side workspace using FLIP continuity: compress the chat column smoothly to 42% while expanding the clicked preview card directly into the right-hand editable Canvas panel with shared header and live code/preview chrome.
+
+## 9.4 Cursor Inline Diff Stream
+Animate AI inline code diffs with tactile clarity: dim removed lines in translucent crimson, sweep newly proposed emerald lines left-to-right with a soft scan highlight, and collapse deleted lines smoothly when Accept ⌘⏎ triggers so surrounding code never jumps.
+
+## 9.5 Multi-Agent Swarm Topology
+Visualize multi-agent orchestration as a living calm graph: dispatch luminous token packets from a Coordinator node along horizontal cubic Bézier splines to parallel Specialist agents, fill their radial progress rings smoothly, and converge synthesized outputs into a verified Shipped node.
+
+## 9.6 Generative UI Tool-Call Morph
+Morph an AI tool-call pill (e.g. get_forecast("Tokyo")) seamlessly into a rich Generative UI widget card in place: expand width, height, and border-radius smoothly with spring easing, cross-fade out the monospace tool badge inside the first 30%, and reveal the live interactive card past 50%.
