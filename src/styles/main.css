@@ -1,21 +1,24 @@
 /* ==========================================================================
-   Continuity● — Swiss Archival Monograph × Braun Industrial Motion Laboratory
-   Warm Archival Paper (#F3F1EC) · 3% Monochrome Paper Grain · 1px Graphite Rules
-   Single Physical Accent: International Vermilion (#D9481F) · Zero AI Aurora Haze
+   Continuity● — Two-Layer Tactile Physical Monograph + Black Velvet Darkroom
+   Tabletop: Warm Architectural Stone (#E3DFD6) · Paper Sheet: Cotton Rag (#F8F6F1)
+   Directional Studio Light · 6px Ivory Passe-Partout Mounts · Zero Cold White
    ========================================================================== */
 
 :root {
-  --bg: #FBF9F5;
-  --canvas-bg: #F3F1EC;
-  --rail-bg: #ECE9E1;
-  --surface: #E8E4DC;
-  --surface-hover: #DFDAD0;
-  --obsidian: #080809;
+  --bg: #FAF8F4;
+  --paper-bg: #F8F6F1;
+  --table-bg: #E3DFD6;
+  --canvas-bg: #E3DFD6;
+  --rail-bg: #DDD8CE;
+  --mat-bg: #EFECE5;
+  --surface: #EAE6DD;
+  --surface-hover: #E0DBD0;
+  --obsidian: #050506;
   --ink: #141413;
   --ink-secondary: #484642;
-  --ink-muted: #726F68;
-  --ink-faint: #9B978F;
-  --border: rgba(20, 20, 19, 0.11);
+  --ink-muted: #706C64;
+  --ink-faint: #989389;
+  --border: rgba(20, 20, 19, 0.12);
   --border-strong: rgba(20, 20, 19, 0.22);
 
   /* Single Disciplined Physical Signal Accent (Braun / Leica Vermilion) */
@@ -226,30 +229,96 @@ body {
   gap: 10px;
 }
 
-/* ================= Warm Archival Paper Canvas + Tactile Micro-Grain ================= */
+/* ================= Layer ①: Warm Stone / Linen Tabletop (#E3DFD6) ================= */
 .oai-canvas {
   position: relative;
   min-width: 0;
-  padding: 0 52px 84px;
+  padding: 28px 40px 72px;
   isolation: isolate;
-  background-color: var(--canvas-bg);
+  background-color: var(--table-bg);
 }
 
-/* Tactile 3.2% Monochrome Paper / Film Micro-Grain (eliminates plastic digital white) */
-.bg-paper-grain {
+/* Tactile Stone / Linen Mottle + Mineral Tooth strictly on Tabletop Background (Pre-baked GPU PNG tile) */
+.oai-canvas::before {
+  content: "";
   position: fixed;
   inset: 0 0 0 var(--rail-w);
   pointer-events: none;
-  z-index: 45;
-  opacity: 0.036;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-repeat: repeat;
+  z-index: 0;
+  background-color: var(--table-bg);
+  background-image:
+    radial-gradient(ellipse 95% 75% at 18% 8%, rgba(255, 253, 248, 0.28), transparent 62%),
+    radial-gradient(ellipse 90% 80% at 88% 92%, rgba(44, 38, 28, 0.09), transparent 65%),
+    var(--table-tex, none);
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 256px 256px;
 }
 
+/* ================= Layer ② + ③: Heavy Cotton Paper Sheet (#F8F6F1) + Directional Studio Light ================= */
 .oai-inner {
-  max-width: 940px;
+  position: relative;
+  z-index: 1;
+  max-width: 1000px;
   margin: 0 auto;
+}
+
+.paper-sheet {
+  position: relative;
+  padding: 36px 52px 54px;
+  background-color: var(--paper-bg);
+  background-image: var(--paper-tex, none);
+  background-repeat: repeat;
+  background-size: 256px 256px;
+  border: 1px solid rgba(28, 24, 18, 0.15);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 0 90px rgba(36, 30, 22, 0.048),
+    0 1px 3px rgba(28, 24, 18, 0.08),
+    0 18px 46px -18px rgba(28, 24, 18, 0.24),
+    0 42px 92px -34px rgba(28, 24, 18, 0.18);
+}
+
+/* Layer ③: Directional Upper-Left Studio Daylight Pool (Bounded 920px GPU layer, pure luminance, zero hue) */
+.paper-sheet::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 920px;
+  border-radius: 4px 4px 0 0;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(ellipse 72% 58% at 14% 4%, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0) 70%);
+}
+
+/* Keep all page sections cleanly above the paper texture layers */
+.paper-sheet > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Subtle Print Corner Registration Marks on Paper Sheet */
+.paper-crop {
+  position: absolute !important;
+  z-index: 2 !important;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  opacity: 0.28;
+}
+.paper-crop.tl {
+  top: 12px;
+  left: 12px;
+  border-top: 1px solid var(--ink);
+  border-left: 1px solid var(--ink);
+}
+.paper-crop.tr {
+  top: 12px;
+  right: 12px;
+  border-top: 1px solid var(--ink);
+  border-right: 1px solid var(--ink);
 }
 
 /* ================= Swiss Archival Monograph Editorial Opening ================= */
@@ -528,17 +597,18 @@ body.lang-zh .opening-sub-zh { display: block; font-size: 14.5px; color: var(--i
 .studio-stage-shell {
   position: relative;
   width: 100%;
-  background: var(--surface);
+  padding: 7px;
+  background: var(--mat-bg);
 }
 .studio-viewport-card.theme-dark .studio-stage-shell {
-  background: var(--obsidian);
+  background: #121215;
 }
 
 .studio-top-bar {
   position: absolute;
-  top: 14px;
-  left: 16px;
-  right: 16px;
+  top: 20px;
+  left: 22px;
+  right: 22px;
   z-index: 20;
   display: flex;
   align-items: center;
@@ -669,11 +739,18 @@ body.lang-zh .opening-sub-zh { display: block; font-size: 14.5px; color: var(--i
   width: 100%;
   aspect-ratio: 16 / 10;
   height: auto;
+  border-radius: 5px;
+  background: #FAF8F4;
+  border: 1px solid rgba(20, 20, 19, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   transition: opacity 190ms var(--ease-apple), transform 260ms var(--ease-apple);
+}
+.studio-viewport-card.theme-dark .studio-live-area {
+  background: #08080A;
+  border-color: rgba(255, 255, 255, 0.1);
 }
 .studio-live-area.settling {
   opacity: 0.45;
@@ -1370,6 +1447,12 @@ body.lang-zh .oai-chapter-zh { display: inline; }
   flex-direction: column;
   justify-content: space-between;
   padding: 4px 2px;
+  min-width: 0;
+  overflow: hidden;
+}
+.oai-card.is-featured .oai-card-whisper {
+  white-space: normal;
+  line-height: 1.45;
 }
 .oai-card.is-featured .oai-card-title {
   font-size: 19px;
@@ -1395,37 +1478,48 @@ body.lang-zh .oai-chapter-zh { display: inline; }
   overflow: hidden;
 }
 
+/* Layer ④: Museum Passe-Partout 6px Warm Ivory Matting Frame (Eliminates Cold-White Sticker Look) */
+.oai-card-mat {
+  padding: 6px;
+  border-radius: 9px;
+  background: var(--mat-bg);
+  border: 1px solid rgba(28, 24, 18, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 1px 2px rgba(28, 24, 18, 0.06);
+  transition: transform 280ms var(--ease-apple), box-shadow 280ms var(--ease-apple), border-color 180ms ease;
+}
+
 .oai-card-stage {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
-  border-radius: 8px;
+  border-radius: 4px;
   overflow: hidden;
-  border: 1px solid var(--border-strong);
+  border: 1px solid rgba(20, 20, 19, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
   user-select: none;
-  transition: transform 280ms var(--ease-apple), box-shadow 280ms var(--ease-apple), border-color 180ms ease;
 }
 .oai-card-stage.theme-white {
-  background: #FFFFFF;
+  background: #FAF8F4;
   color: #141413;
-  box-shadow: 0 1px 2px rgba(20, 20, 19, 0.05);
 }
 .oai-card-stage.theme-dark {
-  background: #0A0A0C;
+  background: #09090B;
   color: #F3F1EC;
   border-color: rgba(20, 20, 19, 0.28);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 10px 24px -18px rgba(0, 0, 0, 0.4);
 }
 
-.oai-card:hover .oai-card-stage {
+.oai-card:hover .oai-card-mat {
   transform: translateY(-2px);
   border-color: var(--ink);
-  box-shadow: 0 16px 32px -22px rgba(20, 20, 19, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 14px 28px -18px rgba(28, 24, 18, 0.28);
 }
-.oai-card.active .oai-card-stage {
+.oai-card.active .oai-card-mat {
   border-color: var(--active-accent);
   box-shadow: 0 0 0 1px var(--active-accent);
 }
@@ -2346,7 +2440,13 @@ body.lang-zh .oai-card-zh { display: inline; }
   position: fixed;
   inset: 0;
   z-index: 150;
-  background: #000000;
+  background-color: #050506;
+  background-image:
+    radial-gradient(ellipse 74% 58% at 50% -10%, rgba(36, 39, 48, 0.48) 0%, rgba(16, 18, 24, 0.2) 44%, rgba(5, 5, 6, 0) 78%),
+    radial-gradient(ellipse 84% 76% at 50% 48%, rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, 0.56) 100%),
+    var(--darkroom-grain, none);
+  background-repeat: no-repeat, no-repeat, repeat;
+  background-size: 100% 100%, 100% 100%, 200px 200px;
   color: #F4F5F8;
   display: flex;
   flex-direction: column;
@@ -2377,11 +2477,11 @@ body.lang-zh .oai-card-zh { display: inline; }
 
 .wall-bar {
   position: relative;
-  z-index: 2;
+  z-index: 4;
   height: 58px;
   padding: 0 28px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(0, 0, 0, 0.62);
+  background: rgba(5, 5, 6, 0.72);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   display: flex;
@@ -2744,13 +2844,14 @@ body.lang-zh .oai-card-zh { display: inline; }
   position: relative;
   border-radius: 8px;
   overflow: hidden;
-  background: rgba(6, 7, 10, 0.82);
+  background: rgba(8, 8, 11, 0.88);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 18px 36px -18px rgba(0, 0, 0, 0.88);
+    0 2px 6px rgba(0, 0, 0, 0.72),
+    0 22px 46px -14px rgba(0, 0, 0, 0.96);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -2796,8 +2897,8 @@ body.lang-zh .oai-card-zh { display: inline; }
   overflow: hidden;
   pointer-events: none;
 }
-.wall-tile-stage.theme-white { background: #F4F5F8; }
-.wall-tile-stage.theme-dark  { background: rgba(7, 8, 12, 0.9); }
+.wall-tile-stage.theme-white { background: #F6F4EF; }
+.wall-tile-stage.theme-dark  { background: rgba(7, 8, 11, 0.94); }
 
 .wall-tile-foot {
   padding: 7px 11px;
@@ -2854,7 +2955,8 @@ body.lang-zh .oai-card-zh { display: inline; }
   .studio-top-bar { flex-wrap: wrap; gap: 6px; }
   .studio-badge { display: none; }
   .search-kbd-hint { display: none; }
-  .oai-canvas { padding: 0 16px 76px; }
+  .oai-canvas { padding: 12px 12px 60px; }
+  .paper-sheet { padding: 20px 18px 36px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

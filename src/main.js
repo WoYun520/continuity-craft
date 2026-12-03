@@ -5,6 +5,7 @@ import { DemoScheduler, LOOP_DURATION, quantizeBeforeTime } from './demos/regist
 import { foley } from './audio/foley.js';
 import { mountLivePlayground } from './playground/live-playground.js';
 import { mountWallParticles } from './wall/prism-particles.js';
+import { initMaterialTextures } from './materials/paper-textures.js';
 import {
   attachSharedPill,
   runFlipGridReflow,
@@ -393,11 +394,11 @@ function renderShell() {
         </div>
       </aside>
 
-      <!-- Main Warm Archival Paper Canvas with Tactile Grain & Swiss Hairline Registration -->
+      <!-- Main Warm Stone Tabletop Canvas + Elevated Cotton Paper Sheet -->
       <main class="oai-canvas">
-        <div class="bg-paper-grain" aria-hidden="true"></div>
-
-        <div class="oai-inner">
+        <div class="oai-inner paper-sheet">
+          <span class="paper-crop tl" aria-hidden="true"></span>
+          <span class="paper-crop tr" aria-hidden="true"></span>
           <!-- Swiss Monograph Editorial Opening -->
           <section class="calm-opening">
             <div class="opening-spec-strip">
@@ -1072,8 +1073,12 @@ function renderChapters() {
       card.dataset.studyId = p.id;
       card.tabIndex = 0;
 
+      const mat = document.createElement('div');
+      mat.className = 'oai-card-mat';
+
       const stage = document.createElement('div');
       stage.className = `oai-card-stage ${p.theme === 'dark' ? 'theme-dark' : 'theme-white'}`;
+      mat.appendChild(stage);
 
       const meta = document.createElement('div');
       meta.className = 'oai-card-meta';
@@ -1101,7 +1106,7 @@ function renderChapters() {
         <span class="oai-card-cue">${state.lang === 'zh' ? '检视 ↑' : 'Inspect ↑'}</span>
       `;
 
-      card.appendChild(stage);
+      card.appendChild(mat);
       card.appendChild(meta);
 
       card.addEventListener('click', (e) => {
@@ -1152,7 +1157,7 @@ function syncLangUI() {
   document.getElementById('nav-wall-txt').textContent = isZh ? '6×6 标本矩阵' : '6×6 Matrix';
   document.getElementById('nav-all-txt').textContent = isZh ? '全部标本' : 'All Specimens';
   document.getElementById('wall-title-txt').textContent = isZh ? 'Continuity● · 6×6 标本矩阵' : 'Continuity● · 6×6 Specimen Matrix';
-  document.getElementById('wall-sub-txt').textContent = isZh ? '36 / 56 实时 60fps · 移动鼠标触发粒子光波 · 点击任意格子 FLIP 飞入工坊' : '36 / 56 live 60fps · Move pointer for ripples · Click any tile to FLIP into Studio';
+  document.getElementById('wall-sub-txt').textContent = isZh ? '36 / 56 实时 60fps · 黑丝绒暗房景深 · 点击任意格子 FLIP 飞入工坊' : '36 / 56 live 60fps · Black velvet darkroom · Click any tile to FLIP into Studio';
   document.getElementById('wall-skill-btn').textContent = isZh ? '安装 Skill' : 'Install Skill';
   document.getElementById('wall-close-btn').textContent = isZh ? '进入实验室 ↓' : 'Enter Studio ↓';
   const backBtnTxt = document.getElementById('studio-back-matrix-txt');
@@ -1770,6 +1775,7 @@ function bindEvents(scrubberCtrl) {
 }
 
 function boot() {
+  initMaterialTextures();
   const hasDeepLinkStudy = new URLSearchParams(window.location.search).has('study');
   hydrateFromURL();
   renderShell();
