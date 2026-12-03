@@ -4,12 +4,13 @@
  *   2. Weightless upward-drifting glowing motes with pre-baked additive optical bloom sprites
  */
 
+/* Refined Optical Silver / Sapphire / Tungsten spectrum (zero gamer-RGB neon) */
 const SPECTRUM = [
-  [56, 189, 248],  // Electric Cyan
-  [66, 133, 244],  // Prism Cobalt
-  [167, 139, 250], // Iris Violet
-  [244, 114, 182], // Rose Quartz
-  [251, 191, 36],  // Warm Amber Glint
+  [214, 228, 245], // Optical Platinum Silver
+  [125, 186, 255], // Zeiss Ice Sapphire
+  [184, 198, 224], // Cool Brushed Titanium
+  [244, 210, 168], // Warm Tungsten Filament Glint
+  [148, 163, 208], // Slate Optical Quartz
 ];
 
 function lerp(a, b, t) {

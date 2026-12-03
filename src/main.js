@@ -154,13 +154,12 @@ function editionMeta(ed) {
   return EDITION_META[ed] || EDITION_META['5.0'];
 }
 
-function applyActiveEditionTheme(ed, { updateAmbient = true } = {}) {
-  const m = editionMeta(ed);
+function applyActiveEditionTheme(ed) {
   const root = document.documentElement;
-  root.style.setProperty('--active-accent', m.color);
-  root.style.setProperty('--active-wash', m.wash);
-  root.style.setProperty('--active-glow', m.glow);
-  if (updateAmbient) root.style.setProperty('--ambient-hue', m.ambient);
+  // Single disciplined physical signal accent (Braun / Leica International Vermilion)
+  root.style.setProperty('--active-accent', '#D9481F');
+  root.style.setProperty('--active-wash', 'rgba(217, 72, 31, 0.08)');
+  root.style.setProperty('--active-glow', 'rgba(217, 72, 31, 0.22)');
 }
 
 function hydrateFromURL() {
@@ -325,7 +324,7 @@ function renderShell() {
     </header>
 
     <div class="oai-shell" id="top">
-      <!-- Fixed Serene Left Navigation Rail with 8-Edition Pigment Dots -->
+      <!-- Fixed Warm-Stone Editorial Navigation Rail (Zero Rainbow Dots) -->
       <aside class="left-rail" aria-label="Archive navigation">
         <div>
           <a class="rail-brand" href="#top" id="brand-home">
@@ -337,19 +336,19 @@ function renderShell() {
             <div class="rail-section-lbl" id="lbl-explore">Explore</div>
             <a class="rail-link active" href="#studio" data-rail="studio">
               <span class="rail-link-l">
-                <span class="rail-dot" style="--dot:var(--active-accent)"></span>
+                <span class="rail-dot"></span>
                 <span id="nav-studio-txt">Live Studio</span>
               </span>
               <span class="rail-num">60fps</span>
             </a>
-            <a class="rail-link" href="#playground" data-rail="playground" style="--dot:#10B981;--dot-wash:rgba(16,185,129,0.09)">
+            <a class="rail-link" href="#playground" data-rail="playground">
               <span class="rail-link-l">
                 <span class="rail-dot"></span>
                 <span id="nav-pg-txt">Playground</span>
               </span>
               <span class="rail-num">APP</span>
             </a>
-            <button class="rail-link" id="open-wall-btn" type="button" style="--dot:#2563EB;--dot-wash:rgba(37,99,235,0.09)">
+            <button class="rail-link" id="open-wall-btn" type="button">
               <span class="rail-link-l">
                 <span class="rail-dot"></span>
                 <span id="nav-wall-txt">6×6 Matrix</span>
@@ -358,7 +357,7 @@ function renderShell() {
             </button>
             <a class="rail-link" href="#chapters" data-rail="all">
               <span class="rail-link-l">
-                <span class="rail-dot" style="--dot:#0D0D0F"></span>
+                <span class="rail-dot"></span>
                 <span id="nav-all-txt">All Specimens</span>
               </span>
               <span class="rail-num">56</span>
@@ -370,7 +369,7 @@ function renderShell() {
             ${CHAPTERS.map((ch) => {
               const m = editionMeta(ch.id);
               return `
-              <a class="rail-link" href="#chapter-${ch.id}" data-rail-ch="${ch.id}" style="--dot:${m.color};--dot-wash:${m.wash}">
+              <a class="rail-link" href="#chapter-${ch.id}" data-rail-ch="${ch.id}">
                 <span class="rail-link-l">
                   <span class="rail-dot"></span>
                   <span data-ed-short="${ch.id}">${m.short}</span>
@@ -394,81 +393,63 @@ function renderShell() {
         </div>
       </aside>
 
-      <!-- Main Open Porcelain Canvas with Multi-Layer Architectural Optical Background -->
+      <!-- Main Warm Archival Paper Canvas with Tactile Grain & Swiss Hairline Registration -->
       <main class="oai-canvas">
-        <div class="bg-dot-matrix" aria-hidden="true"></div>
-        <div class="bg-ambient-wash" aria-hidden="true"></div>
-        <div class="hero-aurora" aria-hidden="true">
-          <div class="hero-aurora-mesh"></div>
-          <svg class="hero-optical-arcs" viewBox="0 0 540 440" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="430" cy="70" r="140" stroke="rgba(13,13,15,0.065)" stroke-width="1"/>
-            <circle cx="430" cy="70" r="230" stroke="rgba(13,13,15,0.05)" stroke-width="1" stroke-dasharray="3 6"/>
-            <circle cx="430" cy="70" r="325" stroke="rgba(13,13,15,0.04)" stroke-width="1"/>
-            <line x1="180" y1="70" x2="540" y2="70" stroke="rgba(13,13,15,0.04)" stroke-width="1"/>
-            <line x1="430" y1="0" x2="430" y2="330" stroke="rgba(13,13,15,0.04)" stroke-width="1"/>
-            <circle cx="290" cy="70" r="3.5" fill="rgba(2,132,199,0.28)"/>
-            <circle cx="430" cy="210" r="3" fill="rgba(234,88,12,0.26)"/>
-          </svg>
-        </div>
+        <div class="bg-paper-grain" aria-hidden="true"></div>
 
         <div class="oai-inner">
-          <!-- Calm OpenAI Editorial Opening -->
+          <!-- Swiss Monograph Editorial Opening -->
           <section class="calm-opening">
-            <div class="opening-eyebrow">
-              <span class="eyebrow-spectrum" aria-hidden="true">
-                <i style="background:#2563EB"></i>
-                <i style="background:#7C3AED"></i>
-                <i style="background:#EA580C"></i>
-                <i style="background:#059669"></i>
-                <i style="background:#DC2626"></i>
-              </span>
-              <span id="eyebrow-txt">Interactive Motion Laboratory · Editions 1.0–9.0</span>
+            <div class="opening-spec-strip">
+              <span class="spec-crosshair" aria-hidden="true">+</span>
+              <span class="opening-eyebrow-txt" id="eyebrow-txt">MONOGRAPH NO. 01–09 · 56 LIVE SPECIMENS · 60FPS NATIVE</span>
+              <span class="spec-rule-line" aria-hidden="true"></span>
+              <span class="spec-meta-coord">WEBGL2 / CANVAS / FLIP</span>
+              <span class="spec-crosshair" aria-hidden="true">+</span>
             </div>
 
             <h1 class="opening-headline">
               <span>Motion that feels</span>
               <span class="emotive-point-inline" id="emotive-orb" title="Click for a surprise study"></span>
-              <span>inevitable.</span>
+              <em class="headline-serif">inevitable.</em>
             </h1>
 
-            <p class="opening-sub">
-              Fifty-six live interface continuity specimens—including AI Agent native UI—built in native WebGL2, Canvas, SVG, and CSS.
-              Compare Default AI against Continuity● side-by-side, scrub frame-by-frame, and copy production prompts.
-            </p>
-            <p class="opening-sub-zh">
-              56 项原生纯代码 60fps 交互连续性标本（含最新 AI Agent 液态球 / 思维链 / 生成式卡片 / 流式 Diff）——零录屏，支持双屏同频对照与逐帧搓条。
-            </p>
-
-            <div class="search-bar-row">
-              <span class="oai-search-icon" aria-hidden="true">⌕</span>
-              <input
-                class="oai-search-box"
-                id="study-search"
-                type="search"
-                autocomplete="off"
-                placeholder="Search 56 studies (e.g. voice orb, liquid glass, 思维链, Diff, Nothing)..."
-              />
-              <span class="search-kbd-hint" aria-hidden="true">⌘K</span>
-              <div class="search-results-pop" id="search-results" role="listbox"></div>
+            <div class="opening-sub-grid">
+              <p class="opening-sub">
+                Fifty-six live interface continuity specimens—including AI Agent native UI—built in pure WebGL2, Canvas, SVG, and CSS. Compare Default AI against Continuity● side-by-side, scrub frame-by-frame, and copy production prompts.
+              </p>
+              <p class="opening-sub-zh">
+                56 项原生纯代码 60fps 交互连续性标本（含 AI Agent 液态球 / 思维链 / 生成式卡片 / 流式 Diff）——零录屏，双屏同频对照，逐帧搓条。
+              </p>
             </div>
 
-            <!-- Curated Chromatic Quick-Jump Study Pills -->
-            <div class="anchor-pills-row" id="anchor-pills" role="group" aria-label="Featured studies">
-              ${ANCHOR_PICKS.map((pick) => {
-                const p = PATTERNS.find((x) => x.id === pick.id);
-                const m = editionMeta(p ? p.edition : '5.0');
-                return `
+            <div class="opening-tools-row">
+              <div class="search-bar-row">
+                <span class="oai-search-icon" aria-hidden="true">⌕</span>
+                <input
+                  class="oai-search-box"
+                  id="study-search"
+                  type="search"
+                  autocomplete="off"
+                  placeholder="Search 56 studies (e.g. voice orb, liquid glass, 思维链, Diff, Nothing)..."
+                />
+                <span class="search-kbd-hint" aria-hidden="true">⌘K</span>
+                <div class="search-results-pop" id="search-results" role="listbox"></div>
+              </div>
+
+              <!-- Monochrome Tactile Quick-Jump Index Chips -->
+              <div class="anchor-pills-row" id="anchor-pills" role="group" aria-label="Featured studies">
+                ${ANCHOR_PICKS.map((pick) => `
                   <button
                     class="anchor-chip${pick.id === state.activeId ? ' active' : ''}"
                     data-pick-id="${pick.id}"
-                    style="--chip-accent:${m.color};--chip-wash:${m.wash}"
                     type="button"
                   >
-                    <span class="anchor-chip-dot"></span>
+                    <span class="anchor-chip-idx">${pick.id}</span>
                     <span data-pick-lbl="${pick.id}">${pick.label}</span>
                   </button>
-                `;
-              }).join('')}
+                `).join('')}
+              </div>
             </div>
           </section>
 
@@ -579,30 +560,24 @@ function renderShell() {
             </div>
           </section>
 
-          <!-- Calm 3-Pillar Editorial Signature Strip -->
+          <!-- Swiss Architectural 3-Column Specification Strip -->
           <section class="oai-pillars" aria-label="Studio architecture">
             <div class="pillar-item">
-              <div class="pillar-icon" style="--p-color:#2563EB;--p-wash:rgba(37,99,235,0.09)">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="2" fill="currentColor"/></svg>
-              </div>
+              <div class="pillar-num">01 / NATIVE</div>
               <div class="pillar-title">56 Live Native Engines</div>
               <p class="pillar-desc">Real-time WebGL2 shaders, Canvas 2D physics, SVG curves, and FLIP transforms running at 60fps—zero prerecorded videos.</p>
               <p class="pillar-desc-zh">全部由原生 WebGL2、Canvas、SVG 与 CSS 实时演算，60fps 真交互，拒绝任何录屏视频。</p>
             </div>
 
             <div class="pillar-item">
-              <div class="pillar-icon" style="--p-color:#7C3AED;--p-wash:rgba(124,58,237,0.09)">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.75" y="3" width="5.25" height="10" rx="1.6" stroke="currentColor" stroke-width="1.4"/><rect x="9" y="3" width="5.25" height="10" rx="1.6" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.4"/></svg>
-              </div>
+              <div class="pillar-num">02 / TELEMETRY</div>
               <div class="pillar-title">Synced Compare & Scrubber</div>
               <p class="pillar-desc">Scrub Default AI's stepped teleports next to Continuity● springs frame-by-frame on one locked clock with live curves.</p>
               <p class="pillar-desc-zh">同一全局时钟双屏对照并支持逐帧时间轴搓条，配合实时物理示波器，完整构图零割裂。</p>
             </div>
 
             <div class="pillar-item">
-              <div class="pillar-icon" style="--p-color:#059669;--p-wash:rgba(5,150,105,0.09)">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5 4.5L2 8l3 3.5M11 4.5L14 8l-3 3.5M9.2 3.2L6.8 12.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              </div>
+              <div class="pillar-num">03 / SKILL</div>
               <div class="pillar-title">Scenario Packs & SKILL.md</div>
               <p class="pillar-desc">Copy single EN/中文 prompts, grab curated product bundles for AI Chat or SaaS, or install SKILL.md in one click.</p>
               <p class="pillar-desc-zh">支持单项 Prompt 复制、按产品场景一键打包复制组合规范，或直接安装完整 SKILL.md。</p>
@@ -631,9 +606,28 @@ function renderShell() {
           <!-- All 8 Chromatic Editorial Chapters -->
           <section class="chapters-flow" id="chapters"></section>
 
-          <footer class="oai-footer">
-            <span>Continuity● — 56 Live Studies in Interface Motion</span>
-            <span>Native WebGL2 · Canvas 2D · SVG · CSS · Press ⌘K to search · Space to pause</span>
+          <!-- Signature Pitch-Black Monograph Closing Plate -->
+          <footer class="sig-footer">
+            <div class="sig-footer-top">
+              <div class="sig-footer-col">
+                <div class="sig-footer-kicker">ARCHIVE · EDITIONS 01–09</div>
+                <p class="sig-footer-copy" id="sig-footer-copy">
+                  Fifty-six live studies in interface continuity—native WebGL2, Canvas 2D, SVG, and FLIP physics. Zero prerecorded video.
+                </p>
+              </div>
+              <div class="sig-footer-actions">
+                <button class="sig-btn" id="footer-matrix-btn" type="button">← 6×6 Matrix</button>
+                <button class="sig-btn primary" id="footer-skill-btn" type="button">Install SKILL.md</button>
+                <a class="sig-btn" href="#top" id="footer-top-btn">Top ↑</a>
+              </div>
+            </div>
+            <div class="sig-footer-wordmark" aria-hidden="true">
+              <span>Continuity</span><em class="sig-dot">●</em>
+            </div>
+            <div class="sig-footer-bar">
+              <span>CONTINUITY CRAFT ARCHIVE · 60FPS NATIVE</span>
+              <span>⌘K SEARCH · SPACE PAUSE · C COMPARE</span>
+            </div>
           </footer>
         </div>
       </main>
@@ -1054,26 +1048,27 @@ function renderChapters() {
     sec.innerHTML = `
       <div class="oai-chapter-hdr">
         <div class="oai-chapter-left">
+          <div class="oai-chapter-kicker">
+            <span class="oai-chapter-fig">FIG. ${ch.id}</span>
+            <span class="oai-chapter-law-txt">${m.law}</span>
+          </div>
           <div class="oai-chapter-title-row">
-            <span class="oai-chapter-num">${ch.num}</span>
             <h2 class="oai-chapter-title">${ch.title}</h2>
             <span class="oai-chapter-zh">${ch.titleZh}</span>
           </div>
           <p class="oai-chapter-thesis" data-chapter="${ch.id}">${state.lang === 'zh' ? ch.thesisZh : ch.thesis}</p>
         </div>
-        <div class="oai-chapter-law">
-          <span class="oai-chapter-law-dot"></span>
-          <span>${m.law}</span>
-        </div>
+        <div class="oai-chapter-big-num" aria-hidden="true">${ch.num}</div>
       </div>
     `;
 
     const grid = document.createElement('div');
     grid.className = 'oai-grid';
 
-    items.forEach((p) => {
+    items.forEach((p, idx) => {
       const card = document.createElement('article');
-      card.className = `oai-card${p.id === state.activeId ? ' active' : ''}`;
+      const isFeatured = items.length >= 3 && idx === 0;
+      card.className = `oai-card${isFeatured ? ' is-featured' : ''}${p.id === state.activeId ? ' active' : ''}`;
       card.dataset.studyId = p.id;
       card.tabIndex = 0;
 
@@ -1082,7 +1077,19 @@ function renderChapters() {
 
       const meta = document.createElement('div');
       meta.className = 'oai-card-meta';
-      meta.innerHTML = `
+      const promptExcerpt = state.lang === 'zh' ? p.promptZh : p.promptEn;
+      meta.innerHTML = isFeatured ? `
+        <div class="oai-card-left">
+          <div class="oai-featured-kicker">LEAD SPECIMEN · FIG. ${p.id}</div>
+          <div class="oai-card-title-row">
+            <h3 class="oai-card-title">${p.title}</h3>
+            <span class="oai-card-zh">${p.titleZh}</span>
+          </div>
+          <p class="oai-featured-desc" data-feat-id="${p.id}">${promptExcerpt}</p>
+          <div class="oai-card-whisper">${p.curve} · ${p.duration}</div>
+        </div>
+        <span class="oai-card-cue">${state.lang === 'zh' ? '在工坊中检视 →' : 'Inspect in Studio →'}</span>
+      ` : `
         <div class="oai-card-left">
           <div class="oai-card-title-row">
             <span class="oai-card-id">${p.id}</span>
@@ -1172,7 +1179,19 @@ function syncLangUI() {
   document.getElementById('share-btn-txt').textContent = isZh ? '分享链接' : 'Share';
   document.getElementById('recipe-lbl').textContent = isZh ? '核心代码与实时曲线' : 'Core Recipe & Motion Curve';
   document.getElementById('spec-copy-code').textContent = isZh ? '复制代码' : 'Copy Code';
-  document.getElementById('eyebrow-txt').textContent = isZh ? '交互连续性光学实验室 · Editions 1.0–9.0' : 'Interactive Motion Laboratory · Editions 1.0–9.0';
+  document.getElementById('eyebrow-txt').textContent = isZh ? '交互连续性研究年鉴 · EDITIONS 01–09 · 56 项原生 60FPS 标本' : 'MONOGRAPH NO. 01–09 · 56 LIVE SPECIMENS · 60FPS NATIVE';
+  const fCopy = document.getElementById('sig-footer-copy');
+  if (fCopy) {
+    fCopy.textContent = isZh
+      ? '56 项原生纯代码 60fps 界面连续性研究标本——涵盖 WebGL2 光学、弹簧物理与 AI 智能体交互，零录屏。'
+      : 'Fifty-six live studies in interface continuity—native WebGL2, Canvas 2D, SVG, and FLIP physics. Zero prerecorded video.';
+  }
+  const fMat = document.getElementById('footer-matrix-btn');
+  if (fMat) fMat.textContent = isZh ? '← 返回 6×6 标本矩阵' : '← 6×6 Matrix';
+  const fSk = document.getElementById('footer-skill-btn');
+  if (fSk) fSk.textContent = isZh ? '安装 SKILL.md' : 'Install SKILL.md';
+  const fTop = document.getElementById('footer-top-btn');
+  if (fTop) fTop.textContent = isZh ? '回到顶部 ↑' : 'Top ↑';
 
   // Mode pills bilingual sync
   const modeLabels = {
@@ -1211,7 +1230,12 @@ function syncLangUI() {
     if (ch) el.textContent = isZh ? ch.thesisZh : ch.thesis;
   });
   document.querySelectorAll('.oai-card-cue').forEach((el) => {
-    el.textContent = isZh ? '检视 ↑' : 'Inspect ↑';
+    const isFeat = el.closest('.oai-card')?.classList.contains('is-featured');
+    el.textContent = isFeat ? (isZh ? '在工坊中检视 →' : 'Inspect in Studio →') : (isZh ? '检视 ↑' : 'Inspect ↑');
+  });
+  document.querySelectorAll('.oai-featured-desc[data-feat-id]').forEach((el) => {
+    const p = PATTERNS.find((x) => x.id === el.dataset.featId);
+    if (p) el.textContent = isZh ? p.promptZh : p.promptEn;
   });
 
   const p = PATTERNS.find((x) => x.id === state.activeId);
@@ -1545,9 +1569,11 @@ function bindEvents(scrubberCtrl) {
     copyText(window.location.href, state.lang === 'zh' ? `${state.activeId} 直达链接` : `link to ${state.activeId}`);
   });
 
-  // Specimen Matrix 6x6 open/close + opening header shortcuts + Dynamic Island
+  // Specimen Matrix 6x6 open/close + opening header shortcuts + Dynamic Island + Footer
   document.getElementById('open-wall-btn').addEventListener('click', () => openExhibitionWall());
   document.getElementById('studio-back-matrix')?.addEventListener('click', () => openExhibitionWall());
+  document.getElementById('footer-matrix-btn')?.addEventListener('click', () => openExhibitionWall());
+  document.getElementById('footer-skill-btn')?.addEventListener('click', (e) => openSkillModal(e.currentTarget));
   document.getElementById('wall-close-btn').addEventListener('click', () => {
     foley.playTick(1320);
     closeExhibitionWall();
