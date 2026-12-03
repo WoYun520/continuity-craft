@@ -5,7 +5,6 @@ import { DemoScheduler, LOOP_DURATION, quantizeBeforeTime } from './demos/regist
 import { foley } from './audio/foley.js';
 import { mountLivePlayground } from './playground/live-playground.js';
 import { mountWallParticles } from './wall/prism-particles.js';
-import { initMaterialTextures } from './materials/paper-textures.js';
 import {
   attachSharedPill,
   runFlipGridReflow,
@@ -394,11 +393,9 @@ function renderShell() {
         </div>
       </aside>
 
-      <!-- Main Warm Stone Tabletop Canvas + Elevated Cotton Paper Sheet -->
+      <!-- Main Flat Studio Ground + 12-Column Hairline Grid -->
       <main class="oai-canvas">
-        <div class="oai-inner paper-sheet">
-          <span class="paper-crop tl" aria-hidden="true"></span>
-          <span class="paper-crop tr" aria-hidden="true"></span>
+        <div class="oai-inner studio-grid">
           <!-- Swiss Monograph Editorial Opening -->
           <section class="calm-opening">
             <div class="opening-spec-strip">
@@ -410,9 +407,8 @@ function renderShell() {
             </div>
 
             <h1 class="opening-headline">
-              <span>Motion that feels</span>
-              <span class="emotive-point-inline" id="emotive-orb" title="Click for a surprise study"></span>
-              <em class="headline-serif">inevitable.</em>
+              <span class="hl-line">Motion that</span>
+              <span class="hl-line">feels<span class="emotive-point-inline" id="emotive-orb" title="Click for a surprise study"></span>inevitable.</span>
             </h1>
 
             <div class="opening-sub-grid">
@@ -1775,7 +1771,6 @@ function bindEvents(scrubberCtrl) {
 }
 
 function boot() {
-  initMaterialTextures();
   const hasDeepLinkStudy = new URLSearchParams(window.location.search).has('study');
   hydrateFromURL();
   renderShell();
