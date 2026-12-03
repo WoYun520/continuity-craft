@@ -327,10 +327,10 @@ function renderShell() {
               </span>
               <span class="rail-num">APP</span>
             </a>
-            <button class="rail-link" id="open-wall-btn" type="button" style="--dot:#FF5A36;--dot-wash:rgba(255,90,54,0.09)">
+            <button class="rail-link" id="open-wall-btn" type="button" style="--dot:#2563EB;--dot-wash:rgba(37,99,235,0.09)">
               <span class="rail-link-l">
                 <span class="rail-dot"></span>
-                <span id="nav-wall-txt">6×6 Wall</span>
+                <span id="nav-wall-txt">6×6 Matrix</span>
               </span>
               <span class="rail-num">36</span>
             </button>
@@ -643,15 +643,32 @@ function renderShell() {
       </div>
     </div>
 
-    <!-- 6×6 Obsidian Dawn-Aurora Live Exhibition Wall (36 Simultaneous Live Tiles) -->
-    <div class="wall-overlay" id="wall-overlay" aria-hidden="true" role="dialog" aria-modal="true">
+    <!-- 6×6 Specimen Matrix — Sculpted Layered Optical Horizon Backdrop -->
+    <div class="wall-overlay" id="wall-overlay" data-wall-mood="cobalt" aria-hidden="true" role="dialog" aria-modal="true">
+      <div class="wall-backdrop" id="wall-backdrop" aria-hidden="true"></div>
       <div class="wall-bar">
         <div class="wall-bar-l">
           <span class="rail-orb"></span>
-          <span class="wall-title" id="wall-title-txt">Continuity● · 6×6 Exhibition Wall</span>
+          <span class="wall-title" id="wall-title-txt">Continuity● · 6×6 Specimen Matrix</span>
           <span class="wall-sub" id="wall-sub-txt">36 live interactions · 60fps · Click any tile to inspect</span>
         </div>
-        <button class="wall-close-btn" id="wall-close-btn" type="button">✕ Close (Esc)</button>
+        <div class="wall-bar-r">
+          <div class="wall-mood-group" role="group" aria-label="Optical atmosphere">
+            <button class="wall-mood-btn active" data-wall-mood-pick="cobalt" type="button">
+              <span class="mood-swatch" style="background:linear-gradient(135deg,#67E8F9,#1D4ED8)"></span>
+              <span data-mood-lbl="cobalt">Cobalt</span>
+            </button>
+            <button class="wall-mood-btn" data-wall-mood-pick="alabaster" type="button">
+              <span class="mood-swatch" style="background:linear-gradient(135deg,#FDE68A,#D97757)"></span>
+              <span data-mood-lbl="alabaster">Alabaster</span>
+            </button>
+            <button class="wall-mood-btn" data-wall-mood-pick="basalt" type="button">
+              <span class="mood-swatch" style="background:linear-gradient(135deg,#D97757,#1C1917)"></span>
+              <span data-mood-lbl="basalt">Basalt</span>
+            </button>
+          </div>
+          <button class="wall-close-btn" id="wall-close-btn" type="button">✕ Close</button>
+        </div>
       </div>
       <div class="wall-scroll">
         <div class="wall-grid" id="wall-grid"></div>
@@ -1078,10 +1095,16 @@ function syncLangUI() {
   document.getElementById('mob-skill').textContent = isZh ? '安装 Skill' : 'Install Skill';
   document.getElementById('nav-studio-txt').textContent = isZh ? '实时工坊' : 'Live Studio';
   document.getElementById('nav-pg-txt').textContent = isZh ? '整机试玩台' : 'Playground';
-  document.getElementById('nav-wall-txt').textContent = isZh ? '6×6 暗夜展墙' : '6×6 Wall';
+  document.getElementById('nav-wall-txt').textContent = isZh ? '6×6 标本矩阵' : '6×6 Matrix';
   document.getElementById('nav-all-txt').textContent = isZh ? '全部标本' : 'All Specimens';
-  document.getElementById('wall-title-txt').textContent = isZh ? 'Continuity● · 6×6 暗夜流彩展墙' : 'Continuity● · 6×6 Exhibition Wall';
-  document.getElementById('wall-sub-txt').textContent = isZh ? '36 组真代码 60fps 同屏动态 · 点击任意格子进入工坊细看' : '36 live interactions · 60fps · Click any tile to inspect';
+  document.getElementById('wall-title-txt').textContent = isZh ? 'Continuity● · 6×6 标本矩阵' : 'Continuity● · 6×6 Specimen Matrix';
+  document.getElementById('wall-sub-txt').textContent = isZh ? '36 组真代码 60fps 同屏 · 点击任意格子进入工坊细看' : '36 live interactions · 60fps · Click any tile to inspect';
+  const moodZh = { cobalt: '钴蓝光棱', alabaster: '暖白画册', basalt: '玄岩暖炭' };
+  const moodEn = { cobalt: 'Cobalt', alabaster: 'Alabaster', basalt: 'Basalt' };
+  document.querySelectorAll('[data-mood-lbl]').forEach((el) => {
+    const k = el.dataset.moodLbl;
+    el.textContent = isZh ? moodZh[k] : moodEn[k];
+  });
   document.getElementById('lbl-explore').textContent = isZh ? '探索' : 'Explore';
   document.getElementById('lbl-editions').textContent = isZh ? '九大章节' : 'Editions';
   document.getElementById('sound-lbl').textContent = isZh ? (state.soundOn ? '拟音开' : '拟音关') : (state.soundOn ? 'Sound On' : 'Sound');
@@ -1173,11 +1196,87 @@ const WALL_36_IDS = [
   '4.1', '4.2', '6.1', '6.4', '7.1', '8.4',
 ];
 
+function renderWallBackdrop(mood = 'cobalt') {
+  const host = document.getElementById('wall-backdrop');
+  if (!host) return;
+  const palettes = {
+    cobalt: {
+      base0: '#070D21', base1: '#0C1A48',
+      s1a: '#A5F3FC', s1b: '#38BDF8', s1c: '#1D4ED8',
+      s2a: '#6366F1', s2b: '#2563EB', s2c: '#0E1F5A',
+      s3a: '#C26D53', s3b: '#5B3A66', s3c: '#090F29',
+      edge: 'rgba(186,230,253,0.38)',
+    },
+    alabaster: {
+      base0: '#F6F2EA', base1: '#EDE6D8',
+      s1a: '#DBEAFE', s1b: '#BAE6FD', s1c: '#EDE9FE',
+      s2a: '#FFEDD5', s2b: '#FED7AA', s2c: '#F5EFE4',
+      s3a: '#E0E7FF', s3b: '#FCE7F3', s3c: '#EFE9DD',
+      edge: 'rgba(255,255,255,0.75)',
+    },
+    basalt: {
+      base0: '#0E0D0C', base1: '#181512',
+      s1a: '#D97757', s1b: '#7C3A22', s1c: '#1B1613',
+      s2a: '#B45309', s2b: '#3A261B', s2c: '#141210',
+      s3a: '#52473E', s3b: '#231F1B', s3c: '#0C0B0A',
+      edge: 'rgba(246,189,96,0.28)',
+    },
+  };
+  const c = palettes[mood] || palettes.cobalt;
+  host.innerHTML = `
+    <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="wb-base" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${c.base0}"/>
+          <stop offset="100%" stop-color="${c.base1}"/>
+        </linearGradient>
+        <linearGradient id="wb-s1" x1="0%" y1="0%" x2="100%" y2="85%">
+          <stop offset="0%" stop-color="${c.s1a}" stop-opacity="0.88"/>
+          <stop offset="46%" stop-color="${c.s1b}" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="${c.s1c}" stop-opacity="0.22"/>
+        </linearGradient>
+        <linearGradient id="wb-s2" x1="10%" y1="15%" x2="95%" y2="85%">
+          <stop offset="0%" stop-color="${c.s2a}" stop-opacity="0.72"/>
+          <stop offset="52%" stop-color="${c.s2b}" stop-opacity="0.86"/>
+          <stop offset="100%" stop-color="${c.s2c}" stop-opacity="0.92"/>
+        </linearGradient>
+        <linearGradient id="wb-s3" x1="0%" y1="60%" x2="88%" y2="100%">
+          <stop offset="0%" stop-color="${c.s3a}" stop-opacity="0.74"/>
+          <stop offset="48%" stop-color="${c.s3b}" stop-opacity="0.62"/>
+          <stop offset="100%" stop-color="${c.s3c}" stop-opacity="0.95"/>
+        </linearGradient>
+      </defs>
+      <rect width="1600" height="1000" fill="url(#wb-base)"/>
+      <!-- Upper Sweeping Silk Horizon Ribbon -->
+      <path d="M -80 -40 L 1680 -40 L 1680 340 C 1220 210, 620 60, -80 390 Z" fill="url(#wb-s1)"/>
+      <!-- Mid Architectural Curved Glass Fold -->
+      <path d="M -80 375 C 460 155, 1080 285, 1680 560 L 1680 1040 L -80 1040 Z" fill="url(#wb-s2)"/>
+      <path d="M -80 375 C 460 155, 1080 285, 1680 560" fill="none" stroke="${c.edge}" stroke-width="1.6"/>
+      <!-- Lower Warm Refracted Counter-Horizon -->
+      <path d="M -80 620 C 480 540, 1040 840, 1680 540 L 1680 1040 L -80 1040 Z" fill="url(#wb-s3)"/>
+      <path d="M -80 620 C 480 540, 1040 840, 1680 540" fill="none" stroke="${c.edge}" stroke-width="1.2" opacity="0.65"/>
+    </svg>
+    <div class="wall-watermark">CONTINUITY</div>
+  `;
+}
+
+function setWallMood(mood) {
+  const overlay = document.getElementById('wall-overlay');
+  if (!overlay) return;
+  overlay.dataset.wallMood = mood;
+  renderWallBackdrop(mood);
+  document.querySelectorAll('.wall-mood-btn[data-wall-mood-pick]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.wallMoodPick === mood);
+  });
+}
+
 function openExhibitionWall() {
   foley.playChime();
   const overlay = document.getElementById('wall-overlay');
   const grid = document.getElementById('wall-grid');
   if (!overlay || !grid) return;
+
+  renderWallBackdrop(overlay.dataset.wallMood || 'cobalt');
 
   wallCleanups.forEach((fn) => fn());
   wallCleanups = [];
@@ -1319,9 +1418,15 @@ function bindEvents(scrubberCtrl) {
     copyText(window.location.href, state.lang === 'zh' ? `${state.activeId} 直达链接` : `link to ${state.activeId}`);
   });
 
-  // Exhibition Wall 6x6 open/close
+  // Specimen Matrix 6x6 open/close + optical atmosphere switcher
   document.getElementById('open-wall-btn').addEventListener('click', openExhibitionWall);
   document.getElementById('wall-close-btn').addEventListener('click', closeExhibitionWall);
+  document.querySelectorAll('.wall-mood-btn[data-wall-mood-pick]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      foley.playTick(1400);
+      setWallMood(btn.dataset.wallMoodPick);
+    });
+  });
 
   // Skill Modal
   document.getElementById('rail-skill').addEventListener('click', openSkillModal);

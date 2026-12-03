@@ -2184,69 +2184,194 @@ body.lang-zh .oai-card-zh { display: inline; }
   color: #E4E4E7;
 }
 
-/* ================= 6×6 OBSIDIAN DAWN-AURORA LIVE EXHIBITION WALL ================= */
+/* ================= 6×6 SPECIMEN MATRIX — SCULPTED OPTICAL HORIZON BACKDROP ================= */
 .wall-overlay {
   position: fixed;
   inset: 0;
   z-index: 150;
-  background:
-    radial-gradient(900px 460px at 18% 0%, rgba(255, 90, 54, 0.12), transparent 65%),
-    radial-gradient(900px 460px at 84% 100%, rgba(56, 189, 248, 0.13), transparent 65%),
-    #060609;
+  background: #070C1D;
   color: #F4F4F6;
   display: flex;
   flex-direction: column;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 280ms var(--ease-apple);
+  overflow: hidden;
+  transition: opacity 280ms var(--ease-apple), background-color 360ms ease, color 280ms ease;
 }
 .wall-overlay.open {
   opacity: 1;
   pointer-events: auto;
 }
 
+/* Sculpted Layered Curved-Horizon Optical Backdrop SVG (Original S-curve planes + subtle giant watermark) */
+.wall-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.wall-backdrop svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.wall-watermark {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(7rem, 17vw, 17rem);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  color: rgba(255, 255, 255, 0.045);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* 3 Curated Optical Atmospheres */
+.wall-overlay[data-wall-mood="cobalt"] {
+  background: #070D21;
+  color: #F4F6FB;
+}
+.wall-overlay[data-wall-mood="basalt"] {
+  background: #100F0E;
+  color: #F3EFE9;
+}
+.wall-overlay[data-wall-mood="alabaster"] {
+  background: #F4F0E8;
+  color: #1A1815;
+}
+.wall-overlay[data-wall-mood="alabaster"] .wall-watermark {
+  color: rgba(26, 24, 21, 0.045);
+}
+
 .wall-bar {
-  height: 58px;
+  position: relative;
+  z-index: 2;
+  height: 60px;
   padding: 0 24px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(8, 12, 26, 0.44);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   flex-shrink: 0;
 }
+.wall-overlay[data-wall-mood="basalt"] .wall-bar {
+  background: rgba(16, 15, 14, 0.56);
+  border-bottom-color: rgba(245, 238, 226, 0.09);
+}
+.wall-overlay[data-wall-mood="alabaster"] .wall-bar {
+  background: rgba(248, 245, 238, 0.68);
+  border-bottom-color: rgba(26, 24, 21, 0.09);
+}
+
 .wall-bar-l {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 .wall-title {
-  font-size: 16px;
+  font-size: 15.5px;
   font-weight: 600;
   letter-spacing: -0.02em;
-  color: #FFFFFF;
+  color: inherit;
+  white-space: nowrap;
 }
 .wall-sub {
   font-family: var(--font-mono);
   font-size: 11.5px;
-  color: rgba(244, 244, 246, 0.5);
+  opacity: 0.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wall-bar-r {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.wall-mood-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.wall-overlay[data-wall-mood="alabaster"] .wall-mood-group {
+  background: rgba(26, 24, 21, 0.06);
+  border-color: rgba(26, 24, 21, 0.1);
+}
+
+.wall-mood-btn {
+  height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.72;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 150ms ease, opacity 150ms ease;
+}
+.wall-mood-btn:hover { opacity: 1; }
+.wall-mood-btn.active {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.94);
+  color: #0D0D0F;
+  font-weight: 600;
+}
+.wall-overlay[data-wall-mood="alabaster"] .wall-mood-btn.active {
+  background: #1A1815;
+  color: #FAF8F4;
+}
+.mood-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
 }
 
 .wall-close-btn {
   height: 32px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.07);
-  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
   font-family: inherit;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
 }
-.wall-close-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.wall-close-btn:hover { background: rgba(255, 255, 255, 0.2); }
+.wall-overlay[data-wall-mood="alabaster"] .wall-close-btn {
+  border-color: rgba(26, 24, 21, 0.18);
+  background: rgba(255, 255, 255, 0.75);
+}
+.wall-overlay[data-wall-mood="alabaster"] .wall-close-btn:hover {
+  background: #FFFFFF;
+}
 
 .wall-scroll {
+  position: relative;
+  z-index: 2;
   flex: 1;
   overflow-y: auto;
   padding: 18px 22px 34px;
@@ -2255,7 +2380,7 @@ body.lang-zh .oai-card-zh { display: inline; }
 .wall-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 12px;
+  gap: 13px;
   max-width: 1640px;
   margin: 0 auto;
 }
@@ -2266,21 +2391,38 @@ body.lang-zh .oai-card-zh { display: inline; }
   position: relative;
   border-radius: 16px;
   overflow: hidden;
-  background: #101116;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(14, 18, 30, 0.66);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 16px 34px -18px rgba(0, 0, 0, 0.55);
   cursor: pointer;
   display: flex;
   flex-direction: column;
   transition: transform 260ms var(--ease-spring), border-color 220ms ease, box-shadow 260ms ease;
 }
-/* Dawn-Aurora Prismatic Border Sweep on Spotlight / Hover (inspired by @guanmo_ai & @renproton) */
+.wall-overlay[data-wall-mood="basalt"] .wall-tile {
+  background: rgba(24, 22, 20, 0.76);
+  border-color: rgba(245, 236, 224, 0.11);
+}
+.wall-overlay[data-wall-mood="alabaster"] .wall-tile {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(26, 24, 21, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 14px 30px -18px rgba(32, 24, 16, 0.18);
+}
+
+/* Prismatic Rim Specular Highlight on Spotlight / Hover */
 .wall-tile::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: 16px;
   padding: 1.5px;
-  background: linear-gradient(135deg in oklch, #FF5A36, #A855F7, #38BDF8, #F59E0B);
+  background: linear-gradient(135deg in oklch, #FFFFFF, #5CC6FC 26%, #9B72CB 56%, #F59E0B 88%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -2291,7 +2433,9 @@ body.lang-zh .oai-card-zh { display: inline; }
 .wall-tile:hover,
 .wall-tile.aurora-lit {
   transform: translateY(-2px);
-  box-shadow: 0 18px 36px -14px rgba(139, 92, 246, 0.42), 0 0 24px -10px rgba(56, 189, 248, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 20px 40px -14px rgba(49, 134, 255, 0.42);
 }
 .wall-tile:hover::after,
 .wall-tile.aurora-lit::after {
@@ -2312,26 +2456,37 @@ body.lang-zh .oai-card-zh { display: inline; }
 .wall-tile-stage.theme-dark  { background: #0A0A0E; }
 
 .wall-tile-foot {
-  padding: 7px 10px;
+  padding: 7px 11px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  background: #0D0E13;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(10, 14, 26, 0.56);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.wall-overlay[data-wall-mood="basalt"] .wall-tile-foot {
+  background: rgba(20, 18, 16, 0.72);
+  border-top-color: rgba(245, 236, 224, 0.07);
+}
+.wall-overlay[data-wall-mood="alabaster"] .wall-tile-foot {
+  background: rgba(255, 255, 255, 0.88);
+  border-top-color: rgba(26, 24, 21, 0.07);
 }
 .wall-tile-name {
   font-size: 11px;
   font-weight: 500;
-  color: rgba(244, 244, 246, 0.86);
+  color: rgba(244, 246, 252, 0.9);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.wall-overlay[data-wall-mood="alabaster"] .wall-tile-name {
+  color: #1A1815;
+}
 .wall-tile-id {
   font-family: var(--font-mono);
   font-size: 10px;
-  color: rgba(244, 244, 246, 0.42);
+  opacity: 0.48;
   flex-shrink: 0;
 }
 
