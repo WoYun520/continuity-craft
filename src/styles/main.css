@@ -2194,12 +2194,17 @@ body.lang-zh .oai-card-zh { display: inline; }
   display: flex;
   flex-direction: column;
   opacity: 0;
+  transform: scale(1.018);
   pointer-events: none;
   overflow: hidden;
-  transition: opacity 280ms var(--ease-apple);
+  transition: opacity 320ms var(--ease-apple), transform 360ms var(--ease-apple);
+}
+.wall-overlay.instant-open {
+  transition: none;
 }
 .wall-overlay.open {
   opacity: 1;
+  transform: scale(1);
   pointer-events: auto;
 }
 
@@ -2258,22 +2263,54 @@ body.lang-zh .oai-card-zh { display: inline; }
   flex-shrink: 0;
 }
 
-.wall-close-btn {
+.wall-ghost-btn {
   height: 32px;
-  padding: 0 15px;
+  padding: 0 13px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.07);
-  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(244, 245, 248, 0.86);
   font-family: inherit;
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 160ms ease, border-color 160ms ease;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
 }
-.wall-close-btn:hover {
-  background: rgba(255, 255, 255, 0.16);
-  border-color: rgba(255, 255, 255, 0.32);
+.wall-ghost-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+}
+
+.wall-enter-btn {
+  height: 32px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: #FFFFFF;
+  color: #050507;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 0 20px -4px rgba(56, 189, 248, 0.45);
+  transition: transform 200ms var(--ease-spring), background-color 160ms ease, box-shadow 200ms ease;
+}
+.wall-enter-btn:hover {
+  transform: translateY(-1px);
+  background: #F0F6FF;
+  box-shadow: 0 0 26px -2px rgba(56, 189, 248, 0.62);
+}
+
+@keyframes wallTileIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .wall-scroll {
@@ -2308,6 +2345,7 @@ body.lang-zh .oai-card-zh { display: inline; }
   cursor: pointer;
   display: flex;
   flex-direction: column;
+  animation: wallTileIn 420ms var(--ease-apple) var(--tile-delay, 0ms) backwards;
   transition: transform 260ms var(--ease-spring), border-color 220ms ease, box-shadow 260ms ease;
 }
 

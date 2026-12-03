@@ -160,8 +160,9 @@ function hydrateFromURL() {
 
 function syncURL() {
   try {
+    const wallOpen = document.getElementById('wall-overlay')?.classList.contains('open');
     const params = new URLSearchParams();
-    params.set('study', state.activeId);
+    if (!wallOpen) params.set('study', state.activeId);
     if (state.studioMode !== 'after') params.set('mode', state.studioMode);
     if (state.lang !== 'en') params.set('lang', state.lang);
     if (state.filterKey !== 'all') params.set('pack', state.filterKey);
@@ -645,17 +646,19 @@ function renderShell() {
       </div>
     </div>
 
-    <!-- 6×6 Specimen Matrix — Pure #000000 Void + Luminous Antigravity Particle Field -->
+    <!-- 6×6 Specimen Matrix — Pure #000000 Void + Luminous Antigravity Particle Field (Landing Opening Screen) -->
     <div class="wall-overlay" id="wall-overlay" aria-hidden="true" role="dialog" aria-modal="true">
       <canvas class="wall-particles" id="wall-particles" aria-hidden="true"></canvas>
       <div class="wall-bar">
         <div class="wall-bar-l">
           <span class="rail-orb"></span>
           <span class="wall-title" id="wall-title-txt">Continuity● · 6×6 Specimen Matrix</span>
-          <span class="wall-sub" id="wall-sub-txt">36 live interactions · 60fps · Click any tile to inspect</span>
+          <span class="wall-sub" id="wall-sub-txt">36 / 56 live 60fps · Click any tile to inspect</span>
         </div>
         <div class="wall-bar-r">
-          <button class="wall-close-btn" id="wall-close-btn" type="button">✕ Close</button>
+          <button class="wall-ghost-btn" id="wall-lang-btn" type="button">EN / 中文</button>
+          <button class="wall-ghost-btn" id="wall-skill-btn" type="button">Install Skill</button>
+          <button class="wall-enter-btn" id="wall-close-btn" type="button">Enter Studio ↓</button>
         </div>
       </div>
       <div class="wall-scroll">
@@ -897,13 +900,13 @@ function mountStudioStage(pattern, { animateSettle = false } = {}) {
   studioCleanups.push(() => area.removeEventListener('pointerdown', onStageInteract));
 }
 
-function selectStudioStudy(id, { scrollToStudio = false, animateSettle = true } = {}) {
+function selectStudioStudy(id, { scrollToStudio = false, animateSettle = true, updateURL = true } = {}) {
   const pattern = PATTERNS.find((p) => p.id === id);
   if (!pattern) return;
   state.activeId = id;
 
   applyActiveEditionTheme(pattern.edition);
-  syncURL();
+  if (updateURL) syncURL();
 
   const ch = CHAPTERS.find((c) => c.id === pattern.edition);
   document.getElementById('studio-badge-txt').textContent = `${pattern.id} · ${ch ? (state.lang === 'zh' ? ch.titleZh : ch.title) : pattern.edition}`;
@@ -1086,8 +1089,15 @@ function syncLangUI() {
   document.getElementById('nav-wall-txt').textContent = isZh ? '6×6 标本矩阵' : '6×6 Matrix';
   document.getElementById('nav-all-txt').textContent = isZh ? '全部标本' : 'All Specimens';
   document.getElementById('wall-title-txt').textContent = isZh ? 'Continuity● · 6×6 标本矩阵' : 'Continuity● · 6×6 Specimen Matrix';
-  document.getElementById('wall-sub-txt').textContent = isZh ? '36 组真代码 60fps 同屏 · 移动鼠标触发粒子光波 · 点击格子细看' : '36 live interactions · 60fps · Move pointer for particle ripples';
-  document.getElementById('wall-close-btn').textContent = isZh ? '✕ 关闭' : '✕ Close';
+  document.getElementById('wall-sub-txt').textContent = isZh ? '36 / 56 实时 60fps · 移动鼠标触发粒子光波 · 点击任意格子进入工坊' : '36 / 56 live 60fps · Move pointer for ripples · Click any tile to inspect';
+  document.getElementById('wall-skill-btn').textContent = isZh ? '安装 Skill' : 'Install Skill';
+  document.getElementById('wall-close-btn').textContent = isZh ? '进入实验室 ↓' : 'Enter Studio ↓';
+  // Live-update tile labels if Matrix is currently open
+  document.querySelectorAll('.wall-tile[data-wall-id]').forEach((tile) => {
+    const p = PATTERNS.find((x) => x.id === tile.dataset.wallId);
+    const nameEl = tile.querySelector('.wall-tile-name');
+    if (p && nameEl) nameEl.textContent = isZh && p.titleZh ? p.titleZh : p.title;
+  });
   document.getElementById('lbl-explore').textContent = isZh ? '探索' : 'Explore';
   document.getElementById('lbl-editions').textContent = isZh ? '九大章节' : 'Editions';
   document.getElementById('sound-lbl').textContent = isZh ? (state.soundOn ? '拟音开' : '拟音关') : (state.soundOn ? 'Sound On' : 'Sound');
@@ -1179,8 +1189,8 @@ const WALL_36_IDS = [
   '4.1', '4.2', '6.1', '6.4', '7.1', '8.4',
 ];
 
-function openExhibitionWall() {
-  foley.playChime();
+function openExhibitionWall({ silent = false, instant = false } = {}) {
+  if (!silent) foley.playChime();
   const overlay = document.getElementById('wall-overlay');
   const grid = document.getElementById('wall-grid');
   const canvas = document.getElementById('wall-particles');
@@ -1197,12 +1207,15 @@ function openExhibitionWall() {
   const frag = document.createDocumentFragment();
   const tiles = [];
 
-  WALL_36_IDS.forEach((id) => {
+  WALL_36_IDS.forEach((id, idx) => {
     const p = PATTERNS.find((x) => x.id === id);
     if (!p) return;
     const tile = document.createElement('div');
     tile.className = 'wall-tile';
     tile.dataset.wallId = p.id;
+    const row = Math.floor(idx / 6);
+    const col = idx % 6;
+    tile.style.setProperty('--tile-delay', `${(row + col) * 24}ms`);
 
     const stage = document.createElement('div');
     stage.className = `wall-tile-stage ${p.theme === 'dark' ? 'theme-dark' : 'theme-white'}`;
@@ -1227,6 +1240,7 @@ function openExhibitionWall() {
   });
 
   grid.appendChild(frag);
+  overlay.classList.toggle('instant-open', instant);
   overlay.classList.add('open');
   overlay.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
@@ -1260,6 +1274,7 @@ function openExhibitionWall() {
 function closeExhibitionWall() {
   const overlay = document.getElementById('wall-overlay');
   if (!overlay || !overlay.classList.contains('open')) return;
+  overlay.classList.remove('instant-open');
   overlay.classList.remove('open');
   overlay.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
@@ -1344,9 +1359,17 @@ function bindEvents(scrubberCtrl) {
     copyText(window.location.href, state.lang === 'zh' ? `${state.activeId} 直达链接` : `link to ${state.activeId}`);
   });
 
-  // Specimen Matrix 6x6 open/close
-  document.getElementById('open-wall-btn').addEventListener('click', openExhibitionWall);
-  document.getElementById('wall-close-btn').addEventListener('click', closeExhibitionWall);
+  // Specimen Matrix 6x6 open/close + opening header shortcuts
+  document.getElementById('open-wall-btn').addEventListener('click', () => openExhibitionWall());
+  document.getElementById('wall-close-btn').addEventListener('click', () => {
+    foley.playTick(1320);
+    closeExhibitionWall();
+  });
+  document.getElementById('wall-lang-btn').addEventListener('click', toggleLang);
+  document.getElementById('wall-skill-btn').addEventListener('click', () => {
+    closeExhibitionWall();
+    openSkillModal();
+  });
 
   // Skill Modal
   document.getElementById('rail-skill').addEventListener('click', openSkillModal);
@@ -1488,6 +1511,7 @@ function bindEvents(scrubberCtrl) {
 }
 
 function boot() {
+  const hasDeepLinkStudy = new URLSearchParams(window.location.search).has('study');
   hydrateFromURL();
   renderShell();
   playgroundCtrl = mountLivePlayground(document.getElementById('playground'), { getLang: () => state.lang });
@@ -1496,7 +1520,11 @@ function boot() {
   initSearch();
   const scrubberCtrl = initScrubber();
   bindEvents(scrubberCtrl);
-  selectStudioStudy(state.activeId, { animateSettle: false });
+  selectStudioStudy(state.activeId, { animateSettle: false, updateURL: hasDeepLinkStudy });
+  // Default landing experience: open straight into the Pure-Black Luminous-Particle 6×6 Specimen Matrix
+  if (!hasDeepLinkStudy) {
+    openExhibitionWall({ silent: true, instant: true });
+  }
   syncLangUI();
 }
 
