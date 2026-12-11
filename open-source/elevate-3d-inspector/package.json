@@ -1,0 +1,15 @@
+{
+  "name": "elevate-3d-inspector",
+  "version": "1.0.0",
+  "description": "Live clickable 5-plane real-DOM 3D UI elevation inspector with pure JS RK4 spring physics.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6"
+  }
+}
